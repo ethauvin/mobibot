@@ -15,12 +15,12 @@ import java.time.ZoneId
 @Generated
 object ReleaseInfo {
     const val PROJECT = "mobibot"
-    const val VERSION = "0.8.1-rc+20261013100639"
+    const val VERSION = "0.8.1-rc+20261020231251"
 
     @JvmField
     @Suppress("MagicNumber")
     val BUILD_DATE: LocalDateTime = LocalDateTime.ofInstant(
-        Instant.ofEpochMilli(1791911220797L), ZoneId.systemDefault()
+        Instant.ofEpochMilli(1792563202742L), ZoneId.systemDefault()
     )
 
     const val WEBSITE = "https://mobitopia.org/mobibot/"
