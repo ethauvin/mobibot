@@ -82,7 +82,7 @@ public class MobibotBuild extends Project {
                 CENTRAL_SNAPSHOTS,
                 RIFE2_SNAPSHOTS);
 
-        var bytebuddy = version(1, 18, 14);
+        var bytebuddy = version(1, 18, 15);
         var junit = version(6, 1, 3);
         var kotlin = bom("org.jetbrains.kotlin", "kotlin-bom", version(2, 4, 21));
         var okhttp = version(5, 5, 0);
