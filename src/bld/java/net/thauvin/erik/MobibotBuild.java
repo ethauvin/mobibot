@@ -95,7 +95,7 @@ public class MobibotBuild extends Project {
                 .include(dependency("commons-codec", "commons-codec", "1.23.0"))
                 .include(dependency("commons-net", "commons-net", "3.13.0"))
                 // Google
-                .include(dependency("com.google.code.gson", "gson", "2.14.0"))
+                .include(dependency("com.google.code.gson", "gson", "2.15.0"))
                 .include(dependency("com.google.guava", "guava", "33.2.1-jre"))
                 // Kotlin
                 .include(kotlin)
