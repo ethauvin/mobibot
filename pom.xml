@@ -4,7 +4,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>net.thauvin.erik.mobibot</groupId>
   <artifactId>mobibot</artifactId>
-  <version>0.8.1-rc+20261101203036</version>
+  <version>0.8.1-rc+20261103095930</version>
   <name>mobibot</name>
   <description></description>
   <url></url>
@@ -185,7 +185,7 @@
     <dependency>
       <groupId>org.jsoup</groupId>
       <artifactId>jsoup</artifactId>
-      <version>1.23.2</version>
+      <version>1.24.1</version>
       <scope>compile</scope>
     </dependency>
     <dependency>
