@@ -90,7 +90,7 @@ public class MobibotBuild extends Project {
                 // PircBotX
                 .include(dependency("com.github.pircbotx", "pircbotx", "2.3.1"))
                 // Commons (mostly for PircBotX)
-                .include(dependency("org.apache.commons", "commons-lang3", "3.21.0"))
+                .include(dependency("org.apache.commons", "commons-lang3", "3.22.0"))
                 .include(dependency("org.apache.commons", "commons-text", "1.15.0"))
                 .include(dependency("commons-codec", "commons-codec", "1.23.0"))
                 .include(dependency("commons-net", "commons-net", "3.13.0"))
