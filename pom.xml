@@ -4,7 +4,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>net.thauvin.erik.mobibot</groupId>
   <artifactId>mobibot</artifactId>
-  <version>0.8.1-rc+20261118114117</version>
+  <version>0.8.1-rc+20261118235913</version>
   <name>mobibot</name>
   <description></description>
   <url></url>
@@ -27,7 +27,7 @@
       <dependency>
         <groupId>dev.langchain4j</groupId>
         <artifactId>langchain4j-bom</artifactId>
-        <version>1.23.0</version>
+        <version>1.24.0</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -73,7 +73,7 @@
     <dependency>
       <groupId>com.google.guava</groupId>
       <artifactId>guava</artifactId>
-      <version>33.2.1-jre</version>
+      <version>33.7.1-jre</version>
       <scope>compile</scope>
     </dependency>
     <dependency>
