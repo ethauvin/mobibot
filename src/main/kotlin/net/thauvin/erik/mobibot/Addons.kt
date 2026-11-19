@@ -102,7 +102,7 @@ class Addons(props: Properties) {
             if (disabledModules.notContains(name, true)) {
                 if (hasProperties()) {
                     propertyKeys.forEach {
-                        setProperty(it, props.getProperty(it, ""))
+                        setProperty(it, props.getProperty(it, getProperty(it)))
                     }
                 }
 

@@ -4,7 +4,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>net.thauvin.erik.mobibot</groupId>
   <artifactId>mobibot</artifactId>
-  <version>0.8.1-rc+20261112115742</version>
+  <version>0.8.1-rc+20261118114117</version>
   <name>mobibot</name>
   <description></description>
   <url></url>
@@ -43,7 +43,7 @@
     <dependency>
       <groupId>org.apache.commons</groupId>
       <artifactId>commons-lang3</artifactId>
-      <version>3.21.0</version>
+      <version>3.22.0</version>
       <scope>compile</scope>
     </dependency>
     <dependency>

@@ -36,6 +36,7 @@ import assertk.assertions.contains
 import assertk.assertions.hasNoCause
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
+import dev.langchain4j.model.openai.OpenAiChatModelName
 import net.thauvin.erik.mobibot.LocalProperties
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
@@ -45,7 +46,7 @@ import org.pircbotx.hooks.types.GenericMessageEvent
 import rife.bld.extension.testing.DisabledOnCi
 import kotlin.test.Test
 
-class ChatGpt2Tests : LocalProperties() {
+class ChatGpt2Tests {
     @Nested
     @DisplayName("Command Response Tests")
     inner class CommandResponseTests {
@@ -56,6 +57,7 @@ class ChatGpt2Tests : LocalProperties() {
             val captor = ArgumentCaptor.forClass(String::class.java)
 
             chatGpt2.initialize()
+            chatGpt2.setProperty(ChatGpt2.MAX_TOKENS_PROP, "a")
             chatGpt2.commandResponse("channel", "chatgpt", "1 liter to gallon", event)
 
             Mockito.verify(event, Mockito.atLeastOnce()).respond(captor.capture())
@@ -68,30 +70,42 @@ class ChatGpt2Tests : LocalProperties() {
     inner class ChatTests {
         @Test
         fun apiKey() {
-            assertFailure { ChatGpt2.chat("1 gallon to liter", "", 0) }
-                .isInstanceOf(ModuleException::class.java)
-                .hasNoCause()
+            assertFailure {
+                ChatGpt2.chat(
+                    "1 gallon to liter",
+                    OpenAiChatModelName.GPT_6_LUNA.toString(),
+                    "",
+                    0
+                )
+            }.isInstanceOf(ModuleException::class.java).hasNoCause()
         }
 
-        private val apiKey = getProperty(ChatGpt2.API_KEY_PROP)
+        private val apiKey = LocalProperties.getProperty(ChatGpt2.API_KEY_PROP)
 
         @Test
         @DisabledOnCi
         fun chat() {
             assertThat(
                 ChatGpt2.chat(
-                    "javascript function to make a request with XMLHttpRequest, just code",
+                    "java string flip example, just code",
+                    OpenAiChatModelName.GPT_6_LUNA.toString(),
                     apiKey,
-                    50
+                    200
                 )
-            ).contains("```javascript")
+            ).contains("```java")
         }
 
         @Test
         @DisabledOnCi
         fun chatFailure() {
-            assertFailure { ChatGpt2.chat("1 liter to gallon", apiKey, -1) }
-                .isInstanceOf(ModuleException::class.java)
+            assertFailure {
+                ChatGpt2.chat(
+                    "1 liter to gallon",
+                    OpenAiChatModelName.GPT_6_LUNA.toString(),
+                    apiKey,
+                    -1
+                )
+            }.isInstanceOf(ModuleException::class.java)
         }
     }
 }

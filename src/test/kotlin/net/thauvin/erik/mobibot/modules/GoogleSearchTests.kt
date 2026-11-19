@@ -48,9 +48,9 @@ import org.pircbotx.hooks.types.GenericMessageEvent
 import rife.bld.extension.testing.DisabledOnCi
 import kotlin.test.Test
 
-class GoogleSearchTests : LocalProperties() {
-    private val apiKey = getProperty(GoogleSearch.API_KEY_PROP)
-    private val cseKey = getProperty(GoogleSearch.CSE_KEY_PROP)
+class GoogleSearchTests {
+    private val apiKey = LocalProperties.getProperty(GoogleSearch.API_KEY_PROP)
+    private val cseKey = LocalProperties.getProperty(GoogleSearch.CSE_KEY_PROP)
 
     @Throws(ModuleException::class)
     fun sanitizedSearch(query: String, apiKey: String, cseKey: String): List<Message> {
@@ -163,7 +163,7 @@ class GoogleSearchTests : LocalProperties() {
         @DisabledOnCi
         @Throws(ModuleException::class)
         fun `Search Google`() {
-            val query = "mobibot"
+            val query = "pixel"
             val messages = sanitizedSearch(query, apiKey, cseKey)
             assertThat(messages, "searchGoogle($query)").all {
                 isNotEmpty()

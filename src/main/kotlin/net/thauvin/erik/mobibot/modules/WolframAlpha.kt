@@ -31,6 +31,7 @@
 
 package net.thauvin.erik.mobibot.modules
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings
 import net.thauvin.erik.mobibot.Utils
 import net.thauvin.erik.mobibot.Utils.encodeUrl
 import net.thauvin.erik.mobibot.Utils.isHttpSuccess
@@ -109,6 +110,7 @@ class WolframAlpha : AbstractModule() {
         }
     }
 
+    @SuppressFBWarnings("UCC_UNRELATED_COLLECTION_CONTENTS")
     override fun initialize() {
         addCommand(WOLFRAM_CMD)
         addHelp("To get answers from Wolfram Alpha:")
@@ -116,7 +118,7 @@ class WolframAlpha : AbstractModule() {
         addHelp("For example:")
         addHelp(Utils.helpFormat("%c $WOLFRAM_CMD days until christmas"))
         addHelp(Utils.helpFormat("%c $WOLFRAM_CMD distance earth moon units=metric"))
-        initProperties(APPID_KEY_PROP, UNITS_PROP)
+        initProperties(APPID_KEY_PROP, UNITS_PROP to IMPERIAL)
     }
 
     private fun getUnits(unit: String?): String {

@@ -51,7 +51,7 @@ import org.mockito.kotlin.whenever
 import org.pircbotx.hooks.types.GenericMessageEvent
 import kotlin.test.Test
 
-class MastodonTests : LocalProperties() {
+class MastodonTests {
     @Nested
     @DisplayName("Command Response Tests")
     inner class CommandResponseTests {
@@ -79,12 +79,12 @@ class MastodonTests : LocalProperties() {
         @NullAndEmptySource
         @Throws(ModuleException::class)
         fun `Empty Access Token should throw exception`(input: String?) {
-            val msg = "Testing Mastodon API from ${getHostName()}"
+            val msg = "Testing Mastodon API from ${LocalProperties.getHostName()}"
             assertFailure {
                 toot(
                     input,
-                    getProperty(Mastodon.INSTANCE_PROP),
-                    getProperty(Mastodon.HANDLE_PROP),
+                    LocalProperties.getProperty(Mastodon.INSTANCE_PROP),
+                    LocalProperties.getProperty(Mastodon.HANDLE_PROP),
                     msg,
                     true
                 )
@@ -95,11 +95,11 @@ class MastodonTests : LocalProperties() {
         @NullAndEmptySource
         @Throws(ModuleException::class)
         fun `Empty Handle should throw exception`(input: String?) {
-            val msg = "Testing Mastodon API from ${getHostName()}"
+            val msg = "Testing Mastodon API from ${LocalProperties.getHostName()}"
             assertFailure {
                 toot(
-                    getProperty(Mastodon.ACCESS_TOKEN_PROP),
-                    getProperty(Mastodon.INSTANCE_PROP),
+                    LocalProperties.getProperty(Mastodon.ACCESS_TOKEN_PROP),
+                    LocalProperties.getProperty(Mastodon.INSTANCE_PROP),
                     input,
                     msg,
                     true
@@ -111,12 +111,12 @@ class MastodonTests : LocalProperties() {
         @NullAndEmptySource
         @Throws(ModuleException::class)
         fun `Empty Instance should throw exception`(input: String?) {
-            val msg = "Testing Mastodon API from ${getHostName()}"
+            val msg = "Testing Mastodon API from ${LocalProperties.getHostName()}"
             assertFailure {
                 toot(
-                    getProperty(Mastodon.ACCESS_TOKEN_PROP),
+                    LocalProperties.getProperty(Mastodon.ACCESS_TOKEN_PROP),
                     input,
-                    getProperty(Mastodon.HANDLE_PROP),
+                    LocalProperties.getProperty(Mastodon.HANDLE_PROP),
                     msg,
                     true
                 )
@@ -126,12 +126,12 @@ class MastodonTests : LocalProperties() {
         @Test
         @Throws(ModuleException::class)
         fun `Toot on Mastodon`() {
-            val msg = "Testing Mastodon API from ${getHostName()}"
+            val msg = "Testing Mastodon API from ${LocalProperties.getHostName()}"
             assertThat(
                 toot(
-                    getProperty(Mastodon.ACCESS_TOKEN_PROP),
-                    getProperty(Mastodon.INSTANCE_PROP),
-                    getProperty(Mastodon.HANDLE_PROP),
+                    LocalProperties.getProperty(Mastodon.ACCESS_TOKEN_PROP),
+                    LocalProperties.getProperty(Mastodon.INSTANCE_PROP),
+                    LocalProperties.getProperty(Mastodon.HANDLE_PROP),
                     msg,
                     true
                 )

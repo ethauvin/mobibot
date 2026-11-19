@@ -31,6 +31,7 @@
 
 package net.thauvin.erik.mobibot.commands
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -56,6 +57,7 @@ class Cycle : AbstractCommand() {
         private const val WAIT_SECONDS = 10
     }
 
+    @SuppressFBWarnings("SE_BAD_FIELD")
     override fun commandResponse(channel: String, args: String, event: GenericMessageEvent) {
         with(event.bot()) {
             if (event.isChannelOp(channel)) {

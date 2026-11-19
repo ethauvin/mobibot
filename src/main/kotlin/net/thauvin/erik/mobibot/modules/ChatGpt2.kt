@@ -33,6 +33,7 @@ package net.thauvin.erik.mobibot.modules
 
 import dev.langchain4j.model.openai.OpenAiChatModel
 import dev.langchain4j.model.openai.OpenAiChatModelName
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings
 import net.thauvin.erik.mobibot.Utils
 import net.thauvin.erik.mobibot.Utils.sendMessage
 import org.pircbotx.hooks.types.GenericMessageEvent
@@ -43,7 +44,7 @@ import org.slf4j.LoggerFactory
  * Allows user to interact with ChatGPT.
  */
 class ChatGpt2 : AbstractModule() {
-    val logger: Logger = LoggerFactory.getLogger(ChatGpt2::class.java)
+    private val logger: Logger = LoggerFactory.getLogger(ChatGpt2::class.java)
 
     override val name = CHATGPT_NAME
 
@@ -52,6 +53,11 @@ class ChatGpt2 : AbstractModule() {
          * The service name.
          */
         const val CHATGPT_NAME = "ChatGPT"
+
+        /**
+         * The default maximum number of tokens.
+         */
+        const val CHATGPT_DEFAULT_MAX_TOKENS = "500"
 
         /**
          * The API Key property.
@@ -63,27 +69,35 @@ class ChatGpt2 : AbstractModule() {
          */
         const val MAX_TOKENS_PROP = "chatgpt-max-tokens"
 
+        /**
+         * The model name property.
+         */
+        const val MODEL_NAME_PROP = "chatgpt-model-name"
+
         // ChatGPT command
         private const val CHATGPT_CMD = "chatgpt"
 
         @JvmStatic
         @Throws(ModuleException::class)
-        fun chat(query: String, apiKey: String?, maxTokens: Int): String {
+        fun chat(query: String, modelName: String?, apiKey: String?, maxTokens: Int?): String {
             if (!apiKey.isNullOrEmpty()) {
-                try {
-                    val model = OpenAiChatModel.builder()
-                        .apiKey(apiKey)
-                        .modelName(OpenAiChatModelName.GPT_4)
-                        .maxTokens(maxTokens)
-                        .build()
+                if (!modelName.isNullOrEmpty()) {
+                    try {
+                        val model = OpenAiChatModel.builder().apiKey(apiKey).modelName(modelName)
+                        if (maxTokens != null) {
+                            model.maxCompletionTokens(maxTokens)
+                        }
 
-                    return model.chat(query)
-                } catch (e: Exception) {
-                    throw ModuleException(
-                        "$CHATGPT_CMD($query): IO",
-                        "An IO error has occurred while conversing with $CHATGPT_NAME.",
-                        e
-                    )
+                        return model.build().chat(query)
+                    } catch (e: Exception) {
+                        throw ModuleException(
+                            "$CHATGPT_CMD($query): IO",
+                            "An IO error has occurred while conversing with $CHATGPT_NAME.",
+                            e
+                        )
+                    }
+                } else {
+                    throw ModuleException("$CHATGPT_CMD($query)", "No $CHATGPT_NAME model name specified.")
                 }
             } else {
                 throw ModuleException("$CHATGPT_CMD($query)", "No $CHATGPT_NAME API key specified.")
@@ -91,6 +105,7 @@ class ChatGpt2 : AbstractModule() {
         }
     }
 
+    @SuppressFBWarnings("UCC_UNRELATED_COLLECTION_CONTENTS")
     override fun initialize() {
         addCommand(CHATGPT_CMD)
         addHelp("To get answers from $name:")
@@ -98,7 +113,11 @@ class ChatGpt2 : AbstractModule() {
         addHelp("For example:")
         addHelp(Utils.helpFormat("%c $CHATGPT_CMD explain quantum computing in simple terms"))
         addHelp(Utils.helpFormat("%c $CHATGPT_CMD how do I make an HTTP request in Javascript?"))
-        initProperties(API_KEY_PROP, MAX_TOKENS_PROP)
+        initProperties(
+            API_KEY_PROP,
+            MAX_TOKENS_PROP to CHATGPT_DEFAULT_MAX_TOKENS,
+            MODEL_NAME_PROP to OpenAiChatModelName.GPT_6_LUNA.toString()
+        )
     }
 
     /**
@@ -108,8 +127,10 @@ class ChatGpt2 : AbstractModule() {
         if (args.isNotBlank()) {
             try {
                 val answer = chat(
-                    args.trim(), getProperty(API_KEY_PROP),
-                    getPropertyOrDefault(MAX_TOKENS_PROP, "1024").toInt()
+                    query = args.trim(),
+                    modelName = getProperty(MODEL_NAME_PROP),
+                    apiKey = getProperty(API_KEY_PROP),
+                    maxTokens = getProperty(MAX_TOKENS_PROP)?.toInt()
                 )
                 if (answer.isNotBlank()) {
                     event.sendMessage(answer)

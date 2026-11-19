@@ -51,7 +51,7 @@ import org.mockito.Mockito
 import org.pircbotx.hooks.types.GenericMessageEvent
 import kotlin.test.Test
 
-class Weather2Tests : LocalProperties() {
+class Weather2Tests {
     @Nested
     @DisplayName("Command Response Tests")
     inner class CommandResponseTests {
@@ -135,7 +135,7 @@ class Weather2Tests : LocalProperties() {
         @Throws(ModuleException::class)
         fun `Everett, Zip Code 98204`() {
             val query = "98204"
-            val messages = getWeather(query, getProperty(API_KEY_PROP))
+            val messages = getWeather(query, LocalProperties.getProperty(API_KEY_PROP))
             assertThat(messages, "getWeather($query)").index(0).prop(Message::msg).all {
                 contains("Everett, United States")
                 contains("US")
@@ -149,7 +149,7 @@ class Weather2Tests : LocalProperties() {
         fun `Foo, US`() {
             val query = "Foo, US"
             try {
-                getWeather(query, getProperty(API_KEY_PROP))
+                getWeather(query, LocalProperties.getProperty(API_KEY_PROP))
             } catch (e: ModuleException) {
                 assertThat(e.cause, "getWeather($query)").isNotNull().isInstanceOf(APIException::class.java)
             }
@@ -159,7 +159,7 @@ class Weather2Tests : LocalProperties() {
         @Throws(ModuleException::class)
         fun `London, GB`() {
             val query = "London, GB"
-            val messages = getWeather(query, getProperty(API_KEY_PROP))
+            val messages = getWeather(query, LocalProperties.getProperty(API_KEY_PROP))
             assertThat(messages, "getWeather($query)").index(0).prop(Message::msg).all {
                 contains("London, United Kingdom")
                 contains("GB")
@@ -172,7 +172,7 @@ class Weather2Tests : LocalProperties() {
         @Throws(ModuleException::class)
         fun `San Francisco`() {
             val query = "San Francisco"
-            val messages = getWeather(query, getProperty(API_KEY_PROP))
+            val messages = getWeather(query, LocalProperties.getProperty(API_KEY_PROP))
             assertThat(messages, "getWeather($query)").index(0).prop(Message::msg).all {
                 contains("San Francisco")
                 contains("US")

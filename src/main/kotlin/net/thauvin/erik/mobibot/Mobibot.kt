@@ -31,6 +31,7 @@
 
 package net.thauvin.erik.mobibot
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings
 import kotlinx.cli.ArgParser
 import kotlinx.cli.ArgType
 import kotlinx.cli.default
@@ -67,6 +68,10 @@ import java.util.*
 import java.util.regex.Pattern
 import kotlin.system.exitProcess
 
+@SuppressFBWarnings(
+    "EXS_EXCEPTION_SOFTENING_NO_CONSTRAINTS", "LEST_LOST_EXCEPTION_STACK_TRACE",
+    "CLI_CONSTANT_LIST_INDEX"
+)
 class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Properties) : ListenerAdapter() {
     // The bot configuration.
     private val config: Configuration
@@ -130,8 +135,8 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
                 } catch (_: FileNotFoundException) {
                     System.err.println("Unable to find properties file.")
                     exitProcess(1)
-                } catch (_: IOException) {
-                    System.err.println("Unable to open properties file.")
+                } catch (e: IOException) {
+                    System.err.println("Unable to open properties file: ${e.localizedMessage}")
                     exitProcess(1)
                 }
                 val nickname = p.getProperty("nick", Mobibot::class.java.name.lowercase())
@@ -155,8 +160,8 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
                         )
 
                         System.setOut(stdout)
-                    } catch (_: IOException) {
-                        System.err.println("Unable to open output (stdout) log file.")
+                    } catch (e: IOException) {
+                        System.err.println("Unable to open output (stdout) log file: ${e.localizedMessage}")
                         exitProcess(1)
                     }
                     try {
@@ -170,8 +175,8 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
                             ), true
                         )
                         System.setErr(stderr)
-                    } catch (_: IOException) {
-                        System.err.println("Unable to open error (stderr) log file.")
+                    } catch (e: IOException) {
+                        System.err.println("Unable to open error (stderr) log file: ${e.localizedMessage}")
                         exitProcess(1)
                     }
                 }

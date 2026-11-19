@@ -31,7 +31,6 @@
 package net.thauvin.erik.mobibot.modules
 
 import com.github.benmanes.caffeine.cache.Caffeine
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings
 import net.thauvin.erik.crypto.CryptoException
 import net.thauvin.erik.crypto.CryptoPrice
 import net.thauvin.erik.crypto.CryptoPrice.Companion.spotPrice

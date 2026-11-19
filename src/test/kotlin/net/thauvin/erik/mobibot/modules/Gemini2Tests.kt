@@ -42,17 +42,30 @@ import org.pircbotx.hooks.types.GenericMessageEvent
 import rife.bld.extension.testing.DisabledOnCi
 import kotlin.test.Test
 
-class Gemini2Tests : LocalProperties() {
+class Gemini2Tests {
     @Nested
     @DisplayName("Chat Tests")
     inner class ChatTests {
-        private val apiKey = getProperty(Gemini2.GEMINI_API_KEY)
+        private val apiKey = LocalProperties.getProperty(Gemini2.GEMINI_API_KEY)
+
+
+        @Test
+        fun emptyModelName() {
+            assertFailure {
+                Gemini2.chat(
+                    "1 liter to gallon",
+                    "",
+                    "FOO",
+                    40
+                )
+            }.isInstanceOf(ModuleException::class.java).messageContains("model name")
+        }
 
         @Test
         @DisabledOnCi
         fun chatHttpRequestInJavascript() {
             val maxTokens = try {
-                getProperty(Gemini2.MAX_TOKENS_PROP).toInt()
+                LocalProperties.getProperty(Gemini2.MAX_TOKENS_PROP).toInt()
             } catch (_: NumberFormatException) {
                 1024
             }
@@ -60,6 +73,7 @@ class Gemini2Tests : LocalProperties() {
             assertThat(
                 Gemini2.chat(
                     "javascript function to make a request with XMLHttpRequest, just code",
+                    Gemini2.GEMINI_DEFAULT_MODEL,
                     apiKey,
                     maxTokens
                 )
@@ -70,7 +84,12 @@ class Gemini2Tests : LocalProperties() {
         @DisabledOnCi
         fun chatEncodeUrlInJava() {
             assertThat(
-                Gemini2.chat("encode a url in java, one line, just code", apiKey, 60)
+                Gemini2.chat(
+                    "encode a url in java, one line, just code",
+                    Gemini2.GEMINI_DEFAULT_MODEL,
+                    apiKey,
+                    60
+                )
             ).isNotNull().contains("UrlEncoder", true)
         }
     }
@@ -85,6 +104,7 @@ class Gemini2Tests : LocalProperties() {
             val captor = ArgumentCaptor.forClass(String::class.java)
 
             gemini2.initialize()
+            gemini2.setProperty(Gemini2.MAX_TOKENS_PROP, "a")
             gemini2.commandResponse("channel", "gemini", "1 liter to gallon", event)
 
             Mockito.verify(event, Mockito.atLeastOnce()).respond(captor.capture())
@@ -97,16 +117,26 @@ class Gemini2Tests : LocalProperties() {
     inner class ApiKeysTest {
         @Test
         fun invalidApiKey() {
-            assertFailure { Gemini2.chat("1 liter to gallon", "foo", 40) }
-                .isInstanceOf(ModuleException::class.java)
-                .hasMessage(Gemini2.IO_ERROR)
+            assertFailure {
+                Gemini2.chat(
+                    "1 liter to gallon",
+                    Gemini2.GEMINI_DEFAULT_MODEL,
+                    "foo",
+                    40
+                )
+            }.isInstanceOf(ModuleException::class.java).hasMessage(Gemini2.IO_ERROR)
         }
 
         @Test
         fun emptyApiKey() {
-            assertFailure { Gemini2.chat("1 liter to gallon", "", 40) }
-                .isInstanceOf(ModuleException::class.java)
-                .hasMessage(Gemini2.API_KEY_ERROR)
+            assertFailure {
+                Gemini2.chat(
+                    "1 liter to gallon",
+                    Gemini2.GEMINI_DEFAULT_MODEL,
+                    "",
+                    40
+                )
+            }.isInstanceOf(ModuleException::class.java).messageContains("API key")
         }
     }
 }

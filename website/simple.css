@@ -1,29 +1,81 @@
+/* simple.css – responsive layout */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
 body {
     background: #ffffff;
     font-family: Verdana, Arial, Helvetica, sans-serif;
     font-size: 16px;
+    line-height: 1.5;
     color: #000000;
     margin: 0;
+    overflow-wrap: break-word;
+}
+
+img,
+svg,
+video {
+    max-width: 100%;
+    height: auto;
 }
 
 h1 {
     color: #333399;
+    line-height: 1.2;
+    margin: 0 0 0.5rem;
 }
 
 h2 {
     border-bottom: 2px solid #9999cc;
+    line-height: 1.25;
+    margin: 1.5rem 0 0.75rem;
 }
 
 h3 {
-    padding-top: 25px;
+    padding-top: 1.5rem;
     border-bottom: 1px solid #9999cc;
+    line-height: 1.25;
+    margin: 1.5rem 0 0.75rem;
+}
+
+p {
+    margin: 0 0 1rem;
+}
+
+ul {
+    padding-left: 1.5rem;
+    margin: 0 0 1rem;
+}
+
+li {
+    margin-bottom: 0.5rem;
+}
+
+li > div {
+    margin: 0.25rem 0 0.75rem;
 }
 
 code {
-    font-family: Courier New, Courier, mono, monospace;
+    font-family: "Courier New", Courier, monospace;
     color: #000066;
     background-color: #ffeedd;
-    margin-left: 20px
+    margin-left: 20px;
+    display: inline-block;
+    max-width: calc(100% - 20px);
+    padding: 0.1rem 0.25rem;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+a {
+    overflow-wrap: anywhere;
 }
 
 a:hover {
@@ -32,21 +84,71 @@ a:hover {
 }
 
 #content {
-    float: none;
     position: relative;
-    margin: 0 10px 10px 10px;
-    padding: 0 10px 10px 10px;
+    width: 100%;
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: 0 1rem 1.5rem;
 }
 
 #content p {
-    padding-left: 10px;
+    padding-left: 0.625rem;
 }
 
 #content p.note {
-    padding: 5px;
+    padding: 0.75rem;
     border: 1px solid #9999cc;
     border-right: 2px solid #666699;
     border-bottom: 2px solid #666699;
     background: #eeeeff;
-    margin: 20px 50px;
+    margin: 1.25rem 0;
+}
+
+@media (min-width: 601px) {
+    #content p.note {
+        margin: 1.25rem 3.125rem;
+    }
+}
+
+@media (max-width: 600px) {
+    body {
+        font-size: 17px;
+        line-height: 1.6;
+    }
+
+    h1 {
+        font-size: 1.85rem;
+    }
+
+    h2 {
+        font-size: 1.45rem;
+    }
+
+    h3 {
+        font-size: 1.25rem;
+        padding-top: 1.25rem;
+    }
+
+    #content {
+        padding: 0 0.75rem 1.25rem;
+    }
+
+    #content p {
+        padding-left: 0;
+    }
+
+    #content p.note {
+        margin: 1rem 0;
+        padding: 0.625rem;
+    }
+
+    ul {
+        padding-left: 1.25rem;
+    }
+
+    code {
+        margin-left: 0.5rem;
+        max-width: calc(100% - 0.5rem);
+        padding: 0.15rem 0.3rem;
+    }
 }

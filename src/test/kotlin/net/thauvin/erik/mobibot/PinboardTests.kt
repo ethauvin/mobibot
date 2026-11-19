@@ -42,8 +42,8 @@ import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class PinboardTests : LocalProperties() {
-    private val apiToken = getProperty("pinboard-api-token")
+class PinboardTests {
+    private val apiToken = LocalProperties.getProperty("pinboard-api-token")
 
     private val ircServer = "irc.test.com"
     private val pinboard = Pinboard().apply { setApiToken(apiToken) }

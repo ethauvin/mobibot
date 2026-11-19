@@ -40,7 +40,9 @@ import java.util.*
 /**
  * Provides functions to access local properties and environment variables.
  */
-open class LocalProperties {
+object LocalProperties {
+    private val localProps = Properties()
+
     init {
         val localPath = Paths.get("local.properties")
         if (Files.exists(localPath)) {
@@ -52,32 +54,28 @@ open class LocalProperties {
         }
     }
 
-    companion object {
-        private val localProps = Properties()
+    fun getHostName(): String {
+        val ciName = System.getenv("CI_NAME")
+        return ciName ?: try {
+            InetAddress.getLocalHost().hostName
+        } catch (_: UnknownHostException) {
+            "Unknown Host"
+        }
+    }
 
-        fun getHostName(): String {
-            val ciName = System.getenv("CI_NAME")
-            return ciName ?: try {
-                InetAddress.getLocalHost().hostName
-            } catch (_: UnknownHostException) {
-                "Unknown Host"
+    fun getProperty(key: String): String {
+        return if (localProps.containsKey(key)) {
+            localProps.getProperty(key)
+        } else {
+            val env = System.getenv(keyToEnv(key))
+            env?.let {
+                localProps.setProperty(key, env)
             }
+            env ?: ""
         }
+    }
 
-        fun getProperty(key: String): String {
-            return if (localProps.containsKey(key)) {
-                localProps.getProperty(key)
-            } else {
-                val env = System.getenv(keyToEnv(key))
-                env?.let {
-                    localProps.setProperty(key, env)
-                }
-                env ?: ""
-            }
-        }
-
-        private fun keyToEnv(key: String): String {
-            return key.replace('-', '_').uppercase()
-        }
+    private fun keyToEnv(key: String): String {
+        return key.replace('-', '_').uppercase()
     }
 }

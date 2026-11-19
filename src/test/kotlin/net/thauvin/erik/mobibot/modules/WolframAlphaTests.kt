@@ -53,7 +53,7 @@ import rife.bld.extension.testing.DisabledOnCi
 import java.util.stream.Stream
 import kotlin.test.Test
 
-class WolframAlphaTests : LocalProperties() {
+class WolframAlphaTests {
     companion object {
         @JvmStatic
         fun queries(): Stream<Arguments> {
@@ -104,7 +104,7 @@ class WolframAlphaTests : LocalProperties() {
     @DisabledOnCi
     @Throws(ModuleException::class)
     fun queryWolfram(query: String, units: String, expected: String) {
-        val apiKey = getProperty(WolframAlpha.APPID_KEY_PROP)
+        val apiKey = LocalProperties.getProperty(WolframAlpha.APPID_KEY_PROP)
         try {
             if (units.isBlank()) {
                 assertThat(queryWolfram(query, appId = apiKey), "queryWolfram($query)").contains(expected)

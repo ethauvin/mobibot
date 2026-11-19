@@ -47,8 +47,8 @@ import org.mockito.Mockito
 import org.pircbotx.hooks.types.GenericMessageEvent
 import kotlin.test.Test
 
-class StockQuote2Tests : LocalProperties() {
-    private val apiKey = getProperty(StockQuote2.API_KEY_PROP)
+class StockQuote2Tests {
+    private val apiKey = LocalProperties.getProperty(StockQuote2.API_KEY_PROP)
 
     private fun getSanitizedQuote(symbol: String, apiKey: String): List<Message> {
         try {

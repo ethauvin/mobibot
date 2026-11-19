@@ -32,6 +32,7 @@
 package net.thauvin.erik.mobibot.modules
 
 import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings
 import net.thauvin.erik.mobibot.Utils
 import net.thauvin.erik.mobibot.Utils.sendMessage
 import org.pircbotx.hooks.types.GenericMessageEvent
@@ -48,17 +49,22 @@ class Gemini2 : AbstractModule() {
 
     companion object {
         /**
-         * API Key error message
-         */
-        const val API_KEY_ERROR = "Please specify an API key."
-
-        /**
          * The API key
          */
         const val GEMINI_API_KEY = "gemini-api-key"
 
         /**
-         * The service name.
+         * The default maximum number of tokens
+         */
+        const val GEMINI_DEFAULT_MAX_TOKENS = "1024"
+
+        /**
+         * The default model name
+         */
+        const val GEMINI_DEFAULT_MODEL = "gemini-2.5-flash-lite"
+
+        /**
+         * The service name
          */
         const val GEMINI_NAME = "Gemini"
 
@@ -72,6 +78,11 @@ class Gemini2 : AbstractModule() {
          */
         const val MAX_TOKENS_PROP = "gemini-max-tokens"
 
+        /**
+         * The Gemini model name property
+         */
+        const val MODEL_NAME_PROP = "gemini-model-name"
+
         // Gemini command
         private const val GEMINI_CMD = "gemini"
 
@@ -79,27 +90,33 @@ class Gemini2 : AbstractModule() {
         @Throws(ModuleException::class)
         fun chat(
             query: String,
+            modelName: String?,
             apiKey: String?,
-            maxTokens: Int
+            maxTokens: Int?
         ): String? {
             if (!apiKey.isNullOrEmpty()) {
-                try {
-                    val gemini = GoogleAiGeminiChatModel.builder()
-                        .apiKey(apiKey)
-                        .modelName("gemini-2.5-flash-lite")
-                        .maxOutputTokens(maxTokens)
-                        .build()
+                if (!modelName.isNullOrEmpty()) {
+                    try {
+                        val gemini = GoogleAiGeminiChatModel.builder().apiKey(apiKey).modelName(modelName)
+                        if (maxTokens != null) {
+                            gemini.maxOutputTokens(maxTokens)
+                        }
 
-                    return gemini.chat(query)
-                } catch (e: Exception) {
-                    throw ModuleException("$GEMINI_CMD($query): IO", IO_ERROR, e)
+                        return gemini.build().chat(query)
+                    } catch (e: Exception) {
+                        throw ModuleException("$GEMINI_CMD($query): IO", IO_ERROR, e)
+                    }
+                } else {
+                    throw ModuleException("${GEMINI_CMD}($query)", "A model name is required.")
+
                 }
             } else {
-                throw ModuleException("${GEMINI_CMD}($query)", API_KEY_ERROR)
+                throw ModuleException("${GEMINI_CMD}($query)", "An API key is required.")
             }
         }
     }
 
+    @SuppressFBWarnings("UCC_UNRELATED_COLLECTION_CONTENTS")
     override fun initialize() {
         addCommand(GEMINI_CMD)
         addHelp("To get answers from $name:")
@@ -107,16 +124,21 @@ class Gemini2 : AbstractModule() {
         addHelp("For example:")
         addHelp(Utils.helpFormat("%c $GEMINI_CMD explain quantum computing in simple terms"))
         addHelp(Utils.helpFormat("%c $GEMINI_CMD how do I make an HTTP request in Javascript?"))
-        initProperties(GEMINI_API_KEY, MAX_TOKENS_PROP)
+        initProperties(
+            GEMINI_API_KEY,
+            MAX_TOKENS_PROP to GEMINI_DEFAULT_MAX_TOKENS,
+            MODEL_NAME_PROP to GEMINI_DEFAULT_MODEL
+        )
     }
 
     override fun commandResponse(channel: String, cmd: String, args: String, event: GenericMessageEvent) {
         if (args.isNotBlank()) {
             try {
                 val answer = chat(
-                    args.trim(),
-                    getProperty(GEMINI_API_KEY),
-                    getPropertyOrDefault(MAX_TOKENS_PROP, "1024").toInt()
+                    query = args.trim(),
+                    modelName = getProperty(MODEL_NAME_PROP),
+                    apiKey = getProperty(GEMINI_API_KEY),
+                    maxTokens = getProperty(MAX_TOKENS_PROP)?.toInt()
                 )
                 if (!answer.isNullOrEmpty()) {
                     event.sendMessage(answer)

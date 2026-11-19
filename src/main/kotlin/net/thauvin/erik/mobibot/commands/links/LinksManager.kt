@@ -200,14 +200,19 @@ class LinksManager : AbstractCommand() {
         }
     }
 
+    private val keywordPatterns: List<Pair<String, Regex>> = keywords.map { keyword ->
+        keyword to Regex(
+            "(?i)\\b${Regex.escape(keyword)}\\b"
+        )
+    }
+
     /**
      * Matches [keywords] in the given title and adds them to the provided tag list.
      */
     internal fun matchTagKeywords(title: String, tags: MutableList<String>) {
-        for (match in keywords) {
-            val m = Regex.escape(match)
-            if (title.matches("(?i).*\\b$m\\b.*".toRegex())) {
-                tags.add(match)
+        keywordPatterns.forEach { (keyword, pattern) ->
+            if (keyword !in tags && pattern.containsMatchIn(title)) {
+                tags.add(keyword)
             }
         }
     }

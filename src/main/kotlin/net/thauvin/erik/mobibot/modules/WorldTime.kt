@@ -188,7 +188,9 @@ class WorldTime : AbstractModule() {
         if (args.equals(ZONES_ARGS, true)) {
             event.sendMessage("Common codes: ")
             event.sendList(MANUAL_OVERRIDES.keys.sorted().map { it.padEnd(6) }, 10, isIndent = true)
-            event.sendMessage("Plus all IANA zones like ${"America/New_York".bold()}, ${"Europe/Paris".bold()}, ${"Asia/Tokyo".bold()}")
+            event.sendMessage(
+                "Plus all IANA zones like ${"America/New_York".bold()}, ${"Europe/Paris".bold()}, ${"Asia/Tokyo".bold()}"
+            )
             event.sendMessage("Total supported: ${COUNTRIES_MAP.size} zones")
         } else {
             event.respond(time(args.ifBlank { DEFAULT_ZONE }))

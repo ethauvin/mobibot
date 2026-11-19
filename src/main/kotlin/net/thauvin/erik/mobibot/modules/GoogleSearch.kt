@@ -73,8 +73,13 @@ class GoogleSearch : AbstractModule() {
          */
         const val SERVICE_NAME = "GoogleSearch"
 
-        // Google command
-        private const val GOOGLE_CMD = "google"
+        /**
+         * Google search help prompt property
+         */
+        const val HELP_PROMPT = "google-help-prompt"
+
+        // Search command
+        private const val SEARCH_CMD = "search"
 
         /**
          * Performs a search on Google.
@@ -141,13 +146,17 @@ class GoogleSearch : AbstractModule() {
     }
 
     override fun initialize() {
-        addCommand(GOOGLE_CMD)
-        addHelp(
-            "To search Google:",
-            helpFormat("%c $GOOGLE_CMD <query>")
-        )
-        initProperties(API_KEY_PROP, CSE_KEY_PROP)
+        addCommand(SEARCH_CMD)
+        initProperties(HELP_PROMPT, API_KEY_PROP, CSE_KEY_PROP)
     }
+
+    /**
+     * Renders the help lines at call time so the current topic is reflected.
+     */
+    override fun helpLines(): List<String> = listOf(
+        getPropertyOrDefault(HELP_PROMPT, "To search:"),
+        helpFormat("%c $SEARCH_CMD <query>")
+    )
 
     /**
      * Searches Google.

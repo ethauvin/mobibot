@@ -62,8 +62,6 @@ abstract class AbstractModule {
         get() = _commands.toList()
 
     private val _help: MutableList<String> = mutableListOf()
-    val help: List<String>
-        get() = _help.toList()
 
     private val _properties: MutableMap<String, String> = mutableMapOf()
 
@@ -120,15 +118,19 @@ abstract class AbstractModule {
     }
 
     /**
+     * Lines rendered by [helpResponse]. Override to compute at call time.
+     */
+    protected open fun helpLines(): List<String> = _help
+
+    /**
      * Responds with the module's help.
      */
     open fun helpResponse(event: GenericMessageEvent): Boolean {
-        if (_help.isEmpty()) return false
-        for (h in _help) {
+        val lines = helpLines()
+        if (lines.isEmpty()) return false
+        for (h in lines) {
             event.sendMessage(
-                helpCmdSyntax(
-                    h, event.bot().nick, isPrivateMsgEnabled && event is PrivateMessageEvent
-                )
+                helpCmdSyntax(h, event.bot().nick, isPrivateMsgEnabled && event is PrivateMessageEvent)
             )
         }
         return true
@@ -136,10 +138,22 @@ abstract class AbstractModule {
 
     /**
      * Initializes the properties.
+     *
+     * Each argument is either a bare key (default value `""`) or a key paired with
+     * its default value, e.g. `initProperties("host", "port" to "6667")`.
      */
-    fun initProperties(vararg keys: String) {
+    fun initProperties(vararg keys: Any) {
         for (key in keys) {
-            _properties[key] = ""
+            when (key) {
+                is String -> _properties[key] = ""
+                is Pair<*, *> -> {
+                    val k = key.first as? String ?: continue
+
+                    @Suppress("UNCHECKED_CAST")
+                    val v = (key as Pair<String, String?>).second ?: ""
+                    if (k.isNotBlank()) _properties[k] = v
+                }
+            }
         }
     }
 
