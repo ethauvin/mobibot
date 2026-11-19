@@ -31,6 +31,7 @@
 
 package net.thauvin.erik.mobibot.commands.links
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings
 import net.thauvin.erik.mobibot.Constants
 import net.thauvin.erik.mobibot.Pinboard
 import net.thauvin.erik.mobibot.Utils.bold
@@ -200,19 +201,15 @@ class LinksManager : AbstractCommand() {
         }
     }
 
-    private val keywordPatterns: List<Pair<String, Regex>> = keywords.map { keyword ->
-        keyword to Regex(
-            "(?i)\\b${Regex.escape(keyword)}\\b"
-        )
-    }
-
     /**
      * Matches [keywords] in the given title and adds them to the provided tag list.
      */
+    @SuppressFBWarnings("UAA_USE_ADD_ALL")
     internal fun matchTagKeywords(title: String, tags: MutableList<String>) {
-        keywordPatterns.forEach { (keyword, pattern) ->
-            if (keyword !in tags && pattern.containsMatchIn(title)) {
-                tags.add(keyword)
+        for (match in keywords) {
+            val m = Regex.escape(match)
+            if (title.matches("(?i).*\\b$m\\b.*".toRegex())) {
+                tags.add(match)
             }
         }
     }
