@@ -60,11 +60,18 @@ import org.pircbotx.hooks.events.*
 import org.pircbotx.hooks.types.GenericMessageEvent
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import java.io.*
+import java.io.BufferedOutputStream
+import java.io.File
+import java.io.IOException
+import java.io.PrintStream
 import java.nio.file.Files
+import java.nio.file.NoSuchFileException
 import java.nio.file.Paths
 import java.nio.file.StandardOpenOption
 import java.util.*
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.regex.Pattern
 import kotlin.system.exitProcess
 
@@ -89,6 +96,44 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
     val logger: Logger = LoggerFactory.getLogger(Mobibot::class.java)
 
     companion object {
+        private const val SHUTDOWN_WAIT_SECONDS = 10L
+
+        private val socialShutdownLatch = CountDownLatch(1)
+        private val socialShutdownStarted = AtomicBoolean(false)
+
+        private fun shutdownSocial(logger: Logger) {
+            if (socialShutdownStarted.compareAndSet(false, true)) {
+                Thread({
+                    try {
+                        runCatching {
+                            LinksManager.socialManager.shutdown()
+                        }.onFailure {
+                            logger.warn("Unable to shut down social modules", it)
+                        }
+                    } finally {
+                        socialShutdownLatch.countDown()
+                    }
+                }, "social-shutdown").apply {
+                    isDaemon = true
+                    start()
+                }
+            }
+
+            val completed = try {
+                socialShutdownLatch.await(SHUTDOWN_WAIT_SECONDS, TimeUnit.SECONDS)
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+                logger.warn("Interrupted while waiting for social modules to shut down")
+                return
+            }
+            if (!completed) {
+                logger.warn(
+                    "Timed out after {}s waiting for social modules to shut down",
+                    SHUTDOWN_WAIT_SECONDS
+                )
+            }
+        }
+
         @JvmStatic
         @Throws(Exception::class)
         fun main(args: Array<String>) {
@@ -132,7 +177,7 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
                     ).use { fis ->
                         p.load(fis)
                     }
-                } catch (_: FileNotFoundException) {
+                } catch (_: NoSuchFileException) {
                     System.err.println("Unable to find properties file.")
                     exitProcess(1)
                 } catch (e: IOException) {
@@ -140,7 +185,11 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
                     exitProcess(1)
                 }
                 val nickname = p.getProperty("nick", Mobibot::class.java.name.lowercase())
-                val channel = p.getProperty("channel")
+                val channel: String? = p.getProperty("channel")
+                if (channel.isNullOrBlank()) {
+                    System.err.println("Missing or blank 'channel' property in the properties file.")
+                    exitProcess(1)
+                }
                 val logsDir = p.getProperty("logs", ".").appendIfMissing(File.separatorChar)
 
                 // Redirect stdout and stderr
@@ -180,6 +229,10 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
                         exitProcess(1)
                     }
                 }
+
+                Runtime.getRuntime().addShutdownHook(Thread {
+                    shutdownSocial(LoggerFactory.getLogger(Mobibot::class.java))
+                })
 
                 // Start the bot
                 Mobibot(nickname, channel, logsDir, p).connect()
@@ -298,7 +351,11 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
      * Connects to the server and joins the channel.
      */
     fun connect() {
-        PircBotX(config).startBot()
+        try {
+            PircBotX(config).startBot()
+        } finally {
+            shutdownSocial(logger)
+        }
     }
 
     /**
@@ -345,12 +402,20 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
 
     override fun onDisconnect(event: DisconnectEvent?) {
         event?.let {
-            with(event.getBot<PircBotX>()) {
-                LinksManager.socialManager.notification("$nick disconnected from $serverHostname")
-                seen.add(userChannelDao.getChannel(channel).users)
+            event.userChannelDaoSnapshot
+                ?.let { snapshot -> runCatching { snapshot.getChannel(channel).users }.getOrNull() }
+                ?.let { users -> seen.add(users) }
+
+            runCatching {
+                val bot = event.getBot<PircBotX>()
+                val host = bot.serverHostname.orEmpty().ifBlank {
+                    config.servers.firstOrNull()?.hostname.orEmpty()
+                }
+                LinksManager.socialManager.notification("${bot.nick} disconnected from $host")
+            }.onFailure {
+                logger.warn("Unable to send disconnect notification", it)
             }
         }
-        LinksManager.socialManager.shutdown()
     }
 
     override fun onPrivateMessage(event: PrivateMessageEvent?) {
@@ -371,10 +436,14 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
         event?.user?.let { user ->
             with(event.getBot<PircBotX>()) {
                 if (user.nick == nick) {
-                    LinksManager.socialManager.notification(
-                        "$nick has joined ${event.channel.name} on $serverHostname"
-                    )
                     seen.add(userChannelDao.getChannel(channel).users)
+                    runCatching {
+                        LinksManager.socialManager.notification(
+                            "$nick has joined ${event.channel.name} on $serverHostname"
+                        )
+                    }.onFailure {
+                        logger.warn("Unable to send join notification", it)
+                    }
                 } else {
                     tell.send(event)
                     seen.add(user.nick)
@@ -419,10 +488,16 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
         event?.user?.let { user ->
             with(event.getBot<PircBotX>()) {
                 if (user.nick == nick) {
-                    LinksManager.socialManager.notification(
-                        "$nick has left ${event.channel.name} on $serverHostname"
-                    )
-                    seen.add(userChannelDao.getChannel(channel).users)
+                    event.userChannelDaoSnapshot
+                        ?.let { snapshot -> runCatching { snapshot.getChannel(channel).users }.getOrNull() }
+                        ?.let { users -> seen.add(users) }
+                    runCatching {
+                        LinksManager.socialManager.notification(
+                            "$nick has left ${event.channel.name} on $serverHostname"
+                        )
+                    }.onFailure {
+                        logger.warn("Unable to send part notification", it)
+                    }
                 } else {
                     seen.add(user.nick)
                 }
@@ -436,4 +511,3 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
         }
     }
 }
-
