@@ -55,7 +55,8 @@ class Die : AbstractCommand() {
     override fun commandResponse(channel: String, args: String, event: GenericMessageEvent) {
         with(event.bot()) {
             val die = getProperty(DIE_PROP)
-            if (event.isChannelOp(channel) && die.isNullOrBlank() || args == die) {
+            val hasPassword = !die.isNullOrBlank()
+            if ((!hasPassword && event.isChannelOp(channel)) || (hasPassword && args == die)) {
                 sendIRC().message(channel, "${event.user?.nick} has just signed my death sentence.")
                 stopBotReconnect()
                 sendIRC().quitServer("The Bot is Out There!")
