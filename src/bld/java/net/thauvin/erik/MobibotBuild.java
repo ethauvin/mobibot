@@ -84,7 +84,7 @@ public class MobibotBuild extends Project {
 
         var bytebuddy = version(1, 18, 17);
         var junit = version(6, 1, 3);
-        var kotlin = bom("org.jetbrains.kotlin", "kotlin-bom", version(2, 4, 21));
+        var kotlin = bom("org.jetbrains.kotlin", "kotlin-bom", version(2, 5, 0));
         var okhttp = version(5, 5, 1);
         scope(compile)
                 // PircBotX
@@ -179,7 +179,7 @@ public class MobibotBuild extends Project {
         var op = new CompileKotlinOperation()
                 .fromProject(this)
                 .mainSourceDirectories(generatedDirectory);
-        op.compileOptions().languageVersion("2.4").progressive(true).verbose(false);
+        op.compileOptions().languageVersion("2.5").progressive(true).verbose(false);
         op.execute();
     }
 

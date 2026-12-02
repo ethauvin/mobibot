@@ -55,7 +55,7 @@ class SeenTests {
     fun add() {
         val last = seen.getSeenNick(NICK)?.lastSeen
         seen.add(NICK)
-        assertThat(seen.getSeenNicks()).size().equals(1)
+        assertThat(seen.getSeenNicks()).hasSize(1)
         assertThat(seen.getSeenNick(NICK)).all {
             isNotNull().prop(SeenNick::lastSeen).isNotEqualTo(last)
             isNotNull().prop(SeenNick::nick).isNotNull().isEqualTo(NICK)

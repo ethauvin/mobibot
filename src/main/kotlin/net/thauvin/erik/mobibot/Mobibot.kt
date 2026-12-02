@@ -93,23 +93,24 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
     private val tell: Tell
 
     /** Logger. */
-    val logger: Logger = LoggerFactory.getLogger(Mobibot::class.java)
 
     companion object {
+        private val logger: Logger = LoggerFactory.getLogger(Mobibot::class.java)
+
         private const val SHUTDOWN_WAIT_SECONDS = 10L
 
         private val socialShutdownLatch = CountDownLatch(1)
         private val socialShutdownStarted = AtomicBoolean(false)
 
-        private fun shutdownSocial(logger: Logger) {
+        @SuppressFBWarnings("MS_EXPOSE_REP")
+        private fun shutdownSocial() {
+
             if (socialShutdownStarted.compareAndSet(false, true)) {
                 Thread({
                     try {
-                        runCatching {
-                            LinksManager.socialManager.shutdown()
-                        }.onFailure {
-                            logger.warn("Unable to shut down social modules", it)
-                        }
+                        LinksManager.socialManager.shutdown()
+                    } catch (e: Exception) {
+                        logger.warn("Unable to shut down social modules", e)
                     } finally {
                         socialShutdownLatch.countDown()
                     }
@@ -231,7 +232,7 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
                 }
 
                 Runtime.getRuntime().addShutdownHook(Thread {
-                    shutdownSocial(LoggerFactory.getLogger(Mobibot::class.java))
+                    shutdownSocial()
                 })
 
                 // Start the bot
@@ -354,7 +355,7 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
         try {
             PircBotX(config).startBot()
         } finally {
-            shutdownSocial(logger)
+            shutdownSocial()
         }
     }
 
@@ -406,14 +407,14 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
                 ?.let { snapshot -> runCatching { snapshot.getChannel(channel).users }.getOrNull() }
                 ?.let { users -> seen.add(users) }
 
-            runCatching {
+            try {
                 val bot = event.getBot<PircBotX>()
                 val host = bot.serverHostname.orEmpty().ifBlank {
                     config.servers.firstOrNull()?.hostname.orEmpty()
                 }
                 LinksManager.socialManager.notification("${bot.nick} disconnected from $host")
-            }.onFailure {
-                logger.warn("Unable to send disconnect notification", it)
+            } catch (e: Exception) {
+                logger.warn("Unable to send disconnect notification", e)
             }
         }
     }
@@ -437,12 +438,12 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
             with(event.getBot<PircBotX>()) {
                 if (user.nick == nick) {
                     seen.add(userChannelDao.getChannel(channel).users)
-                    runCatching {
+                    try {
                         LinksManager.socialManager.notification(
                             "$nick has joined ${event.channel.name} on $serverHostname"
                         )
-                    }.onFailure {
-                        logger.warn("Unable to send join notification", it)
+                    } catch (e: Exception) {
+                        logger.warn("Unable to send join notification", e)
                     }
                 } else {
                     tell.send(event)
@@ -491,12 +492,12 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
                     event.userChannelDaoSnapshot
                         ?.let { snapshot -> runCatching { snapshot.getChannel(channel).users }.getOrNull() }
                         ?.let { users -> seen.add(users) }
-                    runCatching {
+                    try {
                         LinksManager.socialManager.notification(
                             "$nick has left ${event.channel.name} on $serverHostname"
                         )
-                    }.onFailure {
-                        logger.warn("Unable to send part notification", it)
+                    } catch (e: Exception) {
+                        logger.warn("Unable to send part notification", e)
                     }
                 } else {
                     seen.add(user.nick)

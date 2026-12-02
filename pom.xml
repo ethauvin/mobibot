@@ -4,7 +4,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>net.thauvin.erik.mobibot</groupId>
   <artifactId>mobibot</artifactId>
-  <version>0.8.1-rc+20261127112638</version>
+  <version>0.8.1-rc+20261209201400</version>
   <name>mobibot</name>
   <description></description>
   <url></url>
@@ -13,7 +13,7 @@
       <dependency>
         <groupId>org.jetbrains.kotlin</groupId>
         <artifactId>kotlin-bom</artifactId>
-        <version>2.4.21</version>
+        <version>2.5.0</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -27,7 +27,7 @@
       <dependency>
         <groupId>dev.langchain4j</groupId>
         <artifactId>langchain4j-bom</artifactId>
-        <version>1.24.0</version>
+        <version>1.24.1</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>

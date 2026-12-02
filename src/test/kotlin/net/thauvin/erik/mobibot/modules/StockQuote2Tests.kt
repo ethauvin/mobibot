@@ -36,6 +36,7 @@ import assertk.assertThat
 import assertk.assertions.*
 import net.thauvin.erik.mobibot.ExceptionSanitizer.sanitize
 import net.thauvin.erik.mobibot.LocalProperties
+import net.thauvin.erik.mobibot.Utils.bold
 import net.thauvin.erik.mobibot.modules.StockQuote2.Companion.getQuote
 import net.thauvin.erik.mobibot.modules.StockQuote2.Companion.lookup
 import net.thauvin.erik.mobibot.msg.ErrorMessage
@@ -133,7 +134,7 @@ class StockQuote2Tests {
             val messages = getSanitizedQuote(symbol, apiKey)
             assertThat(messages, "response not empty").isNotEmpty()
             assertThat(messages, "getQuote($symbol)").index(0).prop(Message::msg)
-                .equals("Symbol: GOOG")
+                .isEqualTo("Symbol: " + "GOOG".bold())
         }
 
         @Test
