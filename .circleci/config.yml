@@ -25,12 +25,12 @@ commands:
           candidate: kotlin
           version: 2.5.0
       - restore_cache:
-          key: bld-lib-{{ arch }}-{{ .Environment.CIRCLE_JOB }}
+          key: bld-lib-{{ arch }}-{{ .Environment.CIRCLE_JOB }}-{{ checksum "lib/bld/bld-wrapper.properties" }}
       - run:
           name: Compile source
           command: ./bld clean compile
       - save_cache:
-          key: bld-lib-{{ arch }}-{{ .Environment.CIRCLE_JOB }}
+          key: bld-lib-{{ arch }}-{{ .Environment.CIRCLE_JOB }}-{{ checksum "lib/bld/bld-wrapper.properties" }}
           paths:
             - lib
       - run:
