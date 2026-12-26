@@ -51,6 +51,7 @@ import org.pircbotx.hooks.types.GenericMessageEvent
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import java.io.IOException
+import java.math.BigDecimal
 import java.time.Duration
 
 /**
@@ -68,7 +69,7 @@ class CurrencyConverter2 : AbstractModule() {
     private val rateCache = Caffeine.newBuilder()
         .maximumSize(500)
         .expireAfterWrite(Duration.ofMinutes(15))
-        .build<Pair<String, String>, Double>()
+        .build<Pair<String, String>, BigDecimal>()
 
     companion object {
         private const val CURRENCY_CMD = "currency"
@@ -152,7 +153,7 @@ class CurrencyConverter2 : AbstractModule() {
      * Represents a parsed currency conversion request.
      */
     private data class ConversionQuery(
-        val amount: Double,
+        val amount: BigDecimal,
         val from: String,
         val to: String
     )
@@ -168,7 +169,7 @@ class CurrencyConverter2 : AbstractModule() {
         if (parts.size != 4) return Result.failure(IllegalArgumentException("Invalid query format."))
         val (amountString, fromCode, _, toCode) = parts
         val amount = try {
-            amountString.replace(",", "").toDouble()
+            amountString.replace(",", "").toBigDecimal()
         } catch (_: NumberFormatException) {
             return Result.failure(IllegalArgumentException("Invalid amount."))
         }
@@ -202,7 +203,7 @@ class CurrencyConverter2 : AbstractModule() {
      * @param query the parsed query
      * @return the exchange rate or an error
      */
-    private fun fetchRate(query: ConversionQuery): Result<Double> {
+    private fun fetchRate(query: ConversionQuery): Result<BigDecimal> {
         val key = query.from to query.to
         rateCache.getIfPresent(key)?.let { return Result.success(it) }
 
@@ -230,13 +231,13 @@ class CurrencyConverter2 : AbstractModule() {
      */
     private fun formatConversion(
         query: ConversionQuery,
-        rate: Double,
+        rate: BigDecimal,
         currencies: Currencies
     ): PublicMessage {
         val fromCurrency = currencies.require(query.from)
         val toCurrency = currencies.require(query.to)
         val fromAmount = CurrencyFormatter.format(query.amount, query.from)
-        val toAmount = CurrencyFormatter.format(query.amount * rate, query.to)
+        val toAmount = CurrencyFormatter.format(query.amount.multiply(rate), query.to)
         return PublicMessage(
             "$fromAmount (${fromCurrency.name}) = $toAmount (${toCurrency.name})"
         )
@@ -260,7 +261,7 @@ class CurrencyConverter2 : AbstractModule() {
             return ErrorMessage("Invalid query. Let's try again.")
         }
 
-        if (parsed.from == parsed.to || parsed.amount == 0.0) {
+        if (parsed.from == parsed.to || parsed.amount.signum() == 0) {
             return PublicMessage("You're kidding, right?")
         }
 

@@ -4,7 +4,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>net.thauvin.erik.mobibot</groupId>
   <artifactId>mobibot</artifactId>
-  <version>0.8.1-rc+20261222213721</version>
+  <version>0.8.1-rc+20261226125012</version>
   <name>mobibot</name>
   <description></description>
   <url></url>
@@ -149,7 +149,7 @@
     <dependency>
       <groupId>com.rometools</groupId>
       <artifactId>rome</artifactId>
-      <version>2.1.2</version>
+      <version>2.2.0</version>
       <scope>compile</scope>
     </dependency>
     <dependency>
