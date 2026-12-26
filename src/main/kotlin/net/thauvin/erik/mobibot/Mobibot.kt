@@ -334,7 +334,7 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
         addons.add(Gemini2())
         addons.add(GoogleSearch())
         addons.add(Info(tell, seen))
-        addons.add(Joke())
+        addons.add(Joke2())
         addons.add(Lookup())
         addons.add(Ping())
         addons.add(RockPaperScissors())

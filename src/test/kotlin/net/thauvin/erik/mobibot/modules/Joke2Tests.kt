@@ -33,12 +33,12 @@ package net.thauvin.erik.mobibot.modules
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.*
-import net.thauvin.erik.mobibot.modules.Joke.Companion.randomJoke
+import net.thauvin.erik.mobibot.modules.Joke2.Companion.randomJoke
 import net.thauvin.erik.mobibot.msg.Message
 import net.thauvin.erik.mobibot.msg.PublicMessage
 import org.junit.jupiter.api.RepeatedTest
 
-class JokeTests {
+class Joke2Tests {
     @RepeatedTest(2, name = "{displayName}: {currentRepetition}/{totalRepetitions}")
     @Throws(ModuleException::class)
     fun `Get a random joke`() {
@@ -47,7 +47,7 @@ class JokeTests {
             size().isGreaterThan(0)
             each {
                 it.isInstanceOf(PublicMessage::class.java)
-                it.prop(Message::msg).doesNotContain("\n")
+                it.prop(Message::msg).matches(".* \\w+ .*".toRegex())
             }
         }
     }

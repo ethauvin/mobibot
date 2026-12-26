@@ -55,7 +55,7 @@ class AddonTests {
     @Test
     fun `Add modules and commands`() {
         // Modules
-        addons.add(Joke())
+        addons.add(Joke2())
         addons.add(RockPaperScissors())
         addons.add(War())
         addons.add(Dice())

@@ -30,11 +30,6 @@
  */
 package net.thauvin.erik.mobibot.modules
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings
-import net.thauvin.erik.jokeapi.exceptions.HttpErrorException
-import net.thauvin.erik.jokeapi.exceptions.JokeException
-import net.thauvin.erik.jokeapi.joke
-import net.thauvin.erik.jokeapi.models.Type
 import net.thauvin.erik.mobibot.BotColor
 import net.thauvin.erik.mobibot.Utils.bot
 import net.thauvin.erik.mobibot.Utils.colorize
@@ -42,23 +37,27 @@ import net.thauvin.erik.mobibot.Utils.helpFormat
 import net.thauvin.erik.mobibot.msg.Message
 import net.thauvin.erik.mobibot.msg.PublicMessage
 import org.json.JSONException
+import org.json.JSONObject
 import org.pircbotx.hooks.types.GenericMessageEvent
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URI
 
 /**
- * Displays jokes from [JokeAPI](https://v2.jokeapi.dev/).
+ * Displays jokes from [icanhazdadjoke.com](https://icanhazdadjoke.com/).
  */
-@SuppressFBWarnings("BC_BAD_CAST_TO_ABSTRACT_COLLECTION")
-class Joke : AbstractModule() {
-    private val logger: Logger = LoggerFactory.getLogger(Joke::class.java)
+class Joke2 : AbstractModule() {
+    private val logger: Logger = LoggerFactory.getLogger(Joke2::class.java)
 
     override val name = "Joke"
 
     companion object {
         // Joke command
         private const val JOKE_CMD = "joke"
+        private const val JOKE_API_URL = "https://icanhazdadjoke.com/"
+        private const val USER_AGENT = "mobibot (https://github.com/ethauvin/mobibot)"
 
         /**
          * Retrieves a random joke.
@@ -67,12 +66,28 @@ class Joke : AbstractModule() {
         @Throws(ModuleException::class)
         fun randomJoke(): List<Message> {
             return try {
-                val joke = joke(safe = true, type = Type.SINGLE, splitNewLine = true)
-                joke.joke.map { PublicMessage(it, BotColor.CYAN) }
-            } catch (e: JokeException) {
-                throw ModuleException("randomJoke(): ${e.additionalInfo}", e.message, e)
-            } catch (e: HttpErrorException) {
-                throw ModuleException("randomJoke(): HTTP: ${e.statusCode}", e.message, e)
+                val connection = URI(JOKE_API_URL).toURL().openConnection() as HttpURLConnection
+                try {
+                    connection.requestMethod = "GET"
+                    connection.setRequestProperty("Accept", "application/json")
+                    connection.setRequestProperty("User-Agent", USER_AGENT)
+                    connection.connectTimeout = 10_000
+                    connection.readTimeout = 10_000
+
+                    val status = connection.responseCode
+                    if (status != HttpURLConnection.HTTP_OK) {
+                        throw ModuleException(
+                            "randomJoke(): HTTP: $status",
+                            "An HTTP error ($status) has occurred retrieving a random joke."
+                        )
+                    }
+
+                    val body = connection.inputStream.bufferedReader().use { it.readText() }
+                    val joke = JSONObject(body).getString("joke")
+                    listOf(PublicMessage(joke, BotColor.CYAN))
+                } finally {
+                    connection.disconnect()
+                }
             } catch (e: IOException) {
                 throw ModuleException("randomJoke(): IOE", "An IO error has occurred retrieving a random joke.", e)
             } catch (e: JSONException) {
@@ -90,7 +105,7 @@ class Joke : AbstractModule() {
     }
 
     /**
-     * Returns a random joke from [JokeAPI](https://v2.jokeapi.dev/).
+     * Returns a random joke from [icanhazdadjoke.com](https://icanhazdadjoke.com/).
      */
     override fun commandResponse(channel: String, cmd: String, args: String, event: GenericMessageEvent) {
         try {
