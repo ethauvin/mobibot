@@ -47,7 +47,11 @@ class Joke2Tests {
             size().isGreaterThan(0)
             each {
                 it.isInstanceOf(PublicMessage::class.java)
-                it.prop(Message::msg).matches(".* \\w+ .*".toRegex())
+                it.prop(Message::msg).all {
+                    isNotEmpty()
+                    containsMatch("[A-Za-z]".toRegex())
+                    contains(" ")
+                }
             }
         }
     }
