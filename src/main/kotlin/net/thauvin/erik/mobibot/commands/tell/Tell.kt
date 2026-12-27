@@ -52,7 +52,7 @@ import org.pircbotx.hooks.types.GenericUserEvent
  * Queues a message to be sent to someone when they join or are active on the channel.
  */
 @SuppressFBWarnings("BC_BAD_CAST_TO_ABSTRACT_COLLECTION")
-class Tell(private val serialObject: String) : AbstractCommand() {
+class Tell(private val serialObject: String) : AbstractCommand(), TellApi {
     // Messages queue
     private val messages: MutableList<TellMessage> = mutableListOf()
 
@@ -185,7 +185,7 @@ class Tell(private val serialObject: String) : AbstractCommand() {
     /**
      * Checks and sends messages.
      */
-    fun send(event: GenericUserEvent) {
+    override fun send(event: GenericUserEvent) {
         val nickname = event.user.nick
         if (!isEnabled() || nickname == event.getBot<PircBotX>().nick) return
 
@@ -227,7 +227,7 @@ class Tell(private val serialObject: String) : AbstractCommand() {
      *
      * @return The size.
      */
-    fun size(): Int = messages.size
+    override fun size(): Int = messages.size
 
     // View all messages.
     private fun viewAll(event: GenericMessageEvent) {

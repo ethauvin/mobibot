@@ -1,0 +1,28 @@
+{
+  "$schema": "https://capy.ai",
+  "format_version": 1,
+  "scripts": {
+    "initialize": "./bld download",
+    "refresh": "./bld download purge"
+  },
+  "timeouts": {
+    "initialize": 600
+  },
+  "commands": [
+    {
+      "name": "compile",
+      "command": "./bld clean compile",
+      "icon": "task"
+    },
+    {
+      "name": "test",
+      "command": "./bld clean compile test",
+      "icon": "task"
+    },
+    {
+      "name": "run",
+      "command": "./bld clean compile run",
+      "icon": "task"
+    }
+  ]
+}

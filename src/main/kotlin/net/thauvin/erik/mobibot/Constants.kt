@@ -76,6 +76,11 @@ object Constants {
     const val NO_TITLE = "No Title"
 
     /**
+     * Supported plugin API version.
+     */
+    const val PLUGIN_API_VERSION = "1"
+
+    /**
      * `Properties` command line argument.
      */
     const val PROPS_ARG = "properties"

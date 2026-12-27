@@ -88,14 +88,16 @@ class WolframAlpha : AbstractModule() {
         fun queryWolfram(query: String, units: String = IMPERIAL, appId: String?): String {
             if (!appId.isNullOrEmpty()) {
                 try {
-                    val urlReader = URI("${API_URL}${appId}&units=${units}&i=" + query.encodeUrl()).reader()
-                    if (urlReader.responseCode.isHttpSuccess()) {
-                        return urlReader.body
+                    (val responseCode, val body) = URI(
+                        "${API_URL}${appId}&units=${units}&i=" + query.encodeUrl()
+                    ).reader()
+                    if (responseCode.isHttpSuccess()) {
+                        return body
                     } else {
                         throw ModuleException(
-                            "wolfram($query): ${urlReader.responseCode} : ${urlReader.body} ",
-                            urlReader.body.ifEmpty {
-                                "Looks like $SERVICE_NAME isn't able to answer that. (${urlReader.responseCode})"
+                            "wolfram($query): $responseCode : $body ",
+                            body.ifEmpty {
+                                "Looks like $SERVICE_NAME isn't able to answer that. ($responseCode)"
                             }
                         )
                     }

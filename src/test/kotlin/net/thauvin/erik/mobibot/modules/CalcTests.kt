@@ -46,7 +46,7 @@ import kotlin.test.Test
 class CalcTests {
     @Nested
     @DisplayName("Calculate Tests")
-    inner class CalculateTests {
+    class CalculateTests {
         @Test
         fun `Calculate basic addition`() {
             assertThat(calculate("1 + 1"), "calculate(1+1)")
@@ -91,7 +91,7 @@ class CalcTests {
 
     @Nested
     @DisplayName("Command Response Tests")
-    inner class CommandResponseTests {
+    class CommandResponseTests {
         @Test
         fun `Basic calculation`() {
             val calc = Calc()

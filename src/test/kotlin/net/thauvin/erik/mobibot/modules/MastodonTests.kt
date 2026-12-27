@@ -54,7 +54,7 @@ import kotlin.test.Test
 class MastodonTests {
     @Nested
     @DisplayName("Command Response Tests")
-    inner class CommandResponseTests {
+    class CommandResponseTests {
         @Test
         fun `API Key is not specified`() {
             val mastodon = Mastodon()
@@ -74,7 +74,7 @@ class MastodonTests {
 
     @Nested
     @DisplayName("Toot Tests")
-    inner class TootTests {
+    class TootTests {
         @ParameterizedTest
         @NullAndEmptySource
         @Throws(ModuleException::class)
@@ -141,7 +141,7 @@ class MastodonTests {
 
     @Nested
     @DisplayName("Format Entry Tests")
-    inner class FormatEntryTests {
+    class FormatEntryTests {
         @Test
         fun `formatEntry with tags should format correctly`() {
             val mastodon = Mastodon()

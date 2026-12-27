@@ -46,7 +46,7 @@ import kotlin.test.Test
 class LookupTests {
     @Nested
     @DisplayName("Command Response Tests")
-    inner class CommandResponseTests {
+    class CommandResponseTests {
         @Test
         fun lookupByHostname() {
             val lookup = Lookup()
@@ -86,7 +86,7 @@ class LookupTests {
 
     @Nested
     @DisplayName("Lookup Tests")
-    inner class LookupTests {
+    class LookupTests {
         @Test
         @Throws(Exception::class)
         fun lookupByHostname() {

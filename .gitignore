@@ -1,5 +1,7 @@
 .gradle
 .DS_Store
+.env
+.env.*
 build
 lib/bld/**
 !lib/bld/bld-wrapper.jar

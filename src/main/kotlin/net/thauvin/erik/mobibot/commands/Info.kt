@@ -41,7 +41,9 @@ import net.thauvin.erik.mobibot.Utils.sendList
 import net.thauvin.erik.mobibot.Utils.sendMessage
 import net.thauvin.erik.mobibot.commands.links.LinksManager
 import net.thauvin.erik.mobibot.commands.seen.Seen
+import net.thauvin.erik.mobibot.commands.seen.SeenApi
 import net.thauvin.erik.mobibot.commands.tell.Tell
+import net.thauvin.erik.mobibot.commands.tell.TellApi
 import org.pircbotx.hooks.types.GenericMessageEvent
 import java.lang.management.ManagementFactory
 import kotlin.time.DurationUnit
@@ -51,7 +53,21 @@ import kotlin.time.toDuration
  * Provides detailed bot and channel statistics.
  */
 @SuppressFBWarnings("EI_EXPOSE_REP2", justification = "Private field with no accessor")
-class Info(private val tell: Tell, private val seen: Seen) : AbstractCommand() {
+class Info() : AbstractCommand() {
+    private var explicitTell: TellApi? = null
+    private var explicitSeen: SeenApi? = null
+
+    constructor(tell: Tell, seen: Seen) : this() {
+        explicitTell = tell
+        explicitSeen = seen
+    }
+
+    private val tell: TellApi
+        get() = explicitTell ?: context.tell
+
+    private val seen: SeenApi
+        get() = explicitSeen ?: context.seen
+
     private val allVersions = listOf(
         "${ReleaseInfo.PROJECT.capitalize()} ${ReleaseInfo.VERSION} (${ReleaseInfo.WEBSITE.green()})",
         "Written by ${ReleaseInfo.AUTHOR} (${ReleaseInfo.AUTHOR_URL.green()})"

@@ -45,7 +45,7 @@ import kotlin.test.Test
 class Gemini2Tests {
     @Nested
     @DisplayName("Chat Tests")
-    inner class ChatTests {
+    class ChatTests {
         private val apiKey = LocalProperties.getProperty(Gemini2.GEMINI_API_KEY)
 
 
@@ -96,7 +96,7 @@ class Gemini2Tests {
 
     @Nested
     @DisplayName("Command Response Tests")
-    inner class CommandResponseTests {
+    class CommandResponseTests {
         @Test
         fun moduleMisconfigured() {
             val gemini2 = Gemini2()
@@ -114,7 +114,7 @@ class Gemini2Tests {
 
     @Nested
     @DisplayName("API Keys Test")
-    inner class ApiKeysTest {
+    class ApiKeysTest {
         @Test
         fun invalidApiKey() {
             assertFailure {

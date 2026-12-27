@@ -34,6 +34,7 @@ package net.thauvin.erik.mobibot.social
 import net.thauvin.erik.mobibot.Addons
 import net.thauvin.erik.mobibot.Constants
 import net.thauvin.erik.mobibot.entries.EntriesUtils.toLinkLabel
+import net.thauvin.erik.mobibot.modules.ModuleContext
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import java.util.*
@@ -41,7 +42,7 @@ import java.util.*
 /**
  * Manages social media modules and handles operations such as notifications, posting, and queuing entries.
  */
-class SocialManager {
+class SocialManager : SocialManagerApi {
     private val entries: MutableSet<Int> = HashSet()
     private val logger: Logger = LoggerFactory.getLogger(SocialManager::class.java)
     private val modules = ArrayList<SocialModule>()
@@ -51,8 +52,15 @@ class SocialManager {
      * Adds social modules.
      */
     fun add(addons: Addons, vararg modules: SocialModule) {
+        add(addons, null, *modules)
+    }
+
+    /**
+     * Adds social modules with a shared [ModuleContext].
+     */
+    fun add(addons: Addons, context: ModuleContext?, vararg modules: SocialModule) {
         modules.forEach {
-            if (addons.add(it)) {
+            if (addons.add(it, context)) {
                 this.modules.add(it)
             }
         }
@@ -61,12 +69,12 @@ class SocialManager {
     /**
      * Returns the number of entries.
      */
-    fun entriesCount(): Int = entries.size
+    override fun entriesCount(): Int = entries.size
 
     /**
      * Sends a social notification (dm, etc.)
      */
-    fun notification(msg: String) {
+    override fun notification(msg: String) {
         modules.forEach {
             it.notification(msg)
         }
@@ -75,7 +83,7 @@ class SocialManager {
     /**
      * Posts to social media.
      */
-    fun postEntry(index: Int) {
+    override fun postEntry(index: Int) {
         if (entries.contains(index)) {
             modules.forEach {
                 it.postEntry(index)
@@ -87,7 +95,7 @@ class SocialManager {
     /**
      * Queues an entry for posting to social media.
      */
-    fun queueEntry(index: Int) {
+    override fun queueEntry(index: Int) {
         if (modules.isNotEmpty()) {
             entries.add(index)
             logger.atDebug().log("Scheduling {} for posting on social media.", index.toLinkLabel())
@@ -98,14 +106,14 @@ class SocialManager {
     /**
      * Removes entries from queue.
      */
-    fun removeEntry(index: Int) {
+    override fun removeEntry(index: Int) {
         entries.remove(index)
     }
 
     /**
      * Posts all entries on shutdown.
      */
-    fun shutdown() {
+    override fun shutdown() {
         timer.cancel()
         entries.forEach {
             postEntry(it)

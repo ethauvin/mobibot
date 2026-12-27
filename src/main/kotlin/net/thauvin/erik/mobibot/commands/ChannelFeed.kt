@@ -38,8 +38,15 @@ import org.pircbotx.hooks.types.GenericMessageEvent
 /**
  * Lists the last 5 posts from the channel's weblog feed.
  */
-class ChannelFeed(channel: String) : AbstractCommand() {
-    override val name = channel
+class ChannelFeed() : AbstractCommand() {
+    private var channelName: String? = null
+
+    constructor(channel: String) : this() {
+        channelName = channel
+    }
+
+    override val name: String
+        get() = channelName ?: context.channel.removePrefix("#")
     override val isOpOnly = false
     override val isPublic = true
     override val isVisible = true

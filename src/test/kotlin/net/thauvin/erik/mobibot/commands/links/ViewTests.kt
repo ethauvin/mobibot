@@ -60,7 +60,7 @@ class ViewTests {
 
     @Nested
     @DisplayName("Parse Args Tests")
-    inner class ParseArgsTests {
+    class ParseArgsTests {
         private val view = View()
 
         @Test

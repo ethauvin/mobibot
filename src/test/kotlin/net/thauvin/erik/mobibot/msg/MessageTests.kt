@@ -43,7 +43,7 @@ import kotlin.test.Test
 class MessageTests {
     @Nested
     @DisplayName("Error Tests")
-    inner class ErrorTests {
+    class ErrorTests {
         @Test
         fun `Validate message with error`() {
             assertThat(Message("foo", isError = true)).all {
@@ -65,7 +65,7 @@ class MessageTests {
 
     @Nested
     @DisplayName("Validate Tests")
-    inner class ValidateTests {
+    class ValidateTests {
         @Test
         fun `Validate error message`() {
             assertThat(ErrorMessage("foo")).all {

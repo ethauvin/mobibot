@@ -50,7 +50,7 @@ import kotlin.test.Test
 class WordTimeTests {
     @Nested
     @DisplayName("Command Response Tests")
-    inner class CommandResponseTests {
+    class CommandResponseTests {
         @Test
         fun `Time in Tokyo`() {
             val worldTime = WorldTime()
@@ -67,7 +67,7 @@ class WordTimeTests {
 
     @Nested
     @DisplayName("Time Tests")
-    inner class TimeTests {
+    class TimeTests {
         @Test
         fun `Check default time formatting`() {
             assertThat(time(), "time()").matches(

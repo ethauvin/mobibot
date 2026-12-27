@@ -43,7 +43,7 @@ import kotlin.test.Test
 class InfoTests {
     @Nested
     @DisplayName("Uptime Tests")
-    inner class UptimeTests {
+    class UptimeTests {
         @ParameterizedTest(name = "{index}: {0}L = {1}")
         @CsvSource(
             value = [

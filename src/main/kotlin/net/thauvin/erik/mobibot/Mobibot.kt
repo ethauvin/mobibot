@@ -51,7 +51,8 @@ import net.thauvin.erik.mobibot.commands.Recap.Companion.storeRecap
 import net.thauvin.erik.mobibot.commands.links.*
 import net.thauvin.erik.mobibot.commands.seen.Seen
 import net.thauvin.erik.mobibot.commands.tell.Tell
-import net.thauvin.erik.mobibot.modules.*
+import net.thauvin.erik.mobibot.modules.ModuleContext
+import net.thauvin.erik.mobibot.modules.ModuleLoader
 import org.pircbotx.Configuration
 import org.pircbotx.PircBotX
 import org.pircbotx.cap.SASLCapHandler
@@ -85,6 +86,12 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
 
     // Commands and Modules
     private val addons: Addons
+
+    // Command loader
+    private val commandLoader: CommandLoader
+
+    // Module loader
+    private val moduleLoader: ModuleLoader
 
     // Seen command
     private val seen: Seen
@@ -232,11 +239,11 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
 
                 val bot = Mobibot(nickname, channel, logsDir, p)
                 Runtime.getRuntime().addShutdownHook(Thread {
-                    shutdownSocial(bot.logger)
+                    bot.close()
                 })
 
                 // Start the bot
-                bot.connect();
+                bot.connect()
             }
         }
     }
@@ -293,56 +300,30 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
 
         addons = Addons(p)
 
-        // Load the commands
-        addons.add(ChannelFeed(channel.removePrefix("#")))
-        addons.add(Comment())
-        addons.add(Cycle())
-        addons.add(Die())
-        addons.add(Ignore())
-        addons.add(LinksManager())
-        addons.add(Me())
-        addons.add(Modules(addons))
-        addons.add(Msg())
-        addons.add(Nick())
-        addons.add(Posting())
-        addons.add(Recap())
-        addons.add(Say())
-
-        // Seen command
+        // Seen and Tell commands
         seen = Seen("${logsDirPath}${nickname}-seen.ser")
-        addons.add(seen)
-
-        addons.add(Tags())
-
-        // Tell command
         tell = Tell("${logsDirPath}${nickname}.ser")
-        addons.add(tell)
 
-        addons.add(Users())
-        addons.add(Versions())
-        addons.add(View())
-
-        // Load social modules
-        LinksManager.socialManager.add(addons, Mastodon())
+        // Load the commands
+        val pluginManager = PluginManager()
+        val commandContext = CommandContext(p, addons, channel, logsDirPath, nickname, tell, seen, listOf(seen, tell))
+        commandLoader = CommandLoader(addons, commandContext, pluginManager = pluginManager)
+        val commandsDir = p.getProperty("commands-dir", "./commands").trim()
+        if (commandsDir.isNotEmpty()) {
+            commandLoader.load(File(commandsDir))
+        } else {
+            commandLoader.load()
+        }
 
         // Load the modules
-        addons.add(Calc())
-        addons.add(ChatGpt2())
-        addons.add(CryptoPrices())
-        addons.add(CurrencyConverter2())
-        addons.add(Dice())
-        addons.add(Gemini2())
-        addons.add(GoogleSearch())
-        addons.add(Info(tell, seen))
-        addons.add(Joke2())
-        addons.add(Lookup())
-        addons.add(Ping())
-        addons.add(RockPaperScissors())
-        addons.add(StockQuote2())
-        addons.add(War())
-        addons.add(Weather2())
-        addons.add(WolframAlpha())
-        addons.add(WorldTime())
+        val moduleContext = ModuleContext(p, addons, LinksManager.socialManager, tell, seen)
+        moduleLoader = ModuleLoader(addons, moduleContext, pluginManager = pluginManager)
+        val modulesDir = p.getProperty("modules-dir", "./modules").trim()
+        if (modulesDir.isNotEmpty()) {
+            moduleLoader.load(File(modulesDir))
+        } else {
+            moduleLoader.load()
+        }
 
         // Sort the addons
         addons.sort()
@@ -355,8 +336,17 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
         try {
             PircBotX(config).startBot()
         } finally {
-            shutdownSocial(logger)
+            close()
         }
+    }
+
+    /**
+     * Releases plugin class loaders and shuts down social modules.
+     */
+    fun close() {
+        commandLoader.close()
+        moduleLoader.close()
+        shutdownSocial(logger)
     }
 
     /**

@@ -58,6 +58,8 @@ import static rife.bld.dependencies.Scope.*;
 public class MobibotBuild extends Project {
 
     private static final String DETEKT_BASELINE = "config/detekt/baseline.xml";
+    final File apiBuildDirectory = new File(buildDirectory(), "api");
+    final File apiSourceDirectory = new File("api/src/main/kotlin");
     final File generatedDirectory = new File(srcDirectory(), "generated");
     final File srcMainKotlin = new File(srcMainDirectory(), "kotlin");
     final File testResultsDirectory = IOTools.resolveFile(buildDirectory(), "test-results", "test");
@@ -65,7 +67,7 @@ public class MobibotBuild extends Project {
     public MobibotBuild() {
         pkg = "net.thauvin.erik.mobibot";
         name = "mobibot";
-        version = version(0, 8, 1, "rc+" +
+        version = version(1, 0, 0, "rc+" +
                 DateTimeFormatter.ofPattern("yyyyMMddHHmmss").format(LocalDateTime.now()));
 
         mainClass = pkg + ".Mobibot";
@@ -159,7 +161,7 @@ public class MobibotBuild extends Project {
                 .manifestAttribute(Attributes.Name.MAIN_CLASS, mainClass())
                 .manifestAttribute(Attributes.Name.CLASS_PATH, ". " + String.join(" ", jars));
 
-        jarSourcesOperation().sourceDirectories(srcMainKotlin);
+        jarSourcesOperation().sourceDirectories(srcMainKotlin, apiSourceDirectory);
     }
 
     @Override
@@ -175,9 +177,24 @@ public class MobibotBuild extends Project {
     @Override
     public void compile() throws Exception {
         releaseInfo();
+
+        var apiOp = new CompileKotlinOperation()
+                .fromProject(this)
+                .buildMainDirectory(apiBuildDirectory)
+                .mainSourceDirectories(apiSourceDirectory);
+        apiOp.mainSourceDirectories().clear();
+        apiOp.mainSourceDirectories(apiSourceDirectory);
+        apiOp.testSourceDirectories().clear();
+        apiOp.compileMainClasspath().clear();
+        compileClasspathJars().forEach(f -> apiOp.compileMainClasspath(f.getAbsolutePath()));
+        providedClasspathJars().forEach(f -> apiOp.compileMainClasspath(f.getAbsolutePath()));
+        apiOp.compileOptions().languageVersion("2.5").progressive(true).verbose(false);
+        apiOp.execute();
+
         var op = new CompileKotlinOperation()
                 .fromProject(this)
-                .mainSourceDirectories(generatedDirectory);
+                .mainSourceDirectories(generatedDirectory, apiSourceDirectory);
+        providedClasspathJars().forEach(f -> op.compileMainClasspath().add(f.getAbsolutePath()));
         op.compileOptions().languageVersion("2.5").progressive(true).verbose(false);
         op.execute();
     }

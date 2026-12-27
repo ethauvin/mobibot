@@ -151,7 +151,7 @@ class Weather2 : AbstractModule() {
 
                 // Temperature
                 cwd.mainData?.temp?.let { t ->
-                    val (f, c) = ftoC(t)
+                    val [f, c] = ftoC(t)
                     messages.add(PublicMessage("Temperature: ${f}°F, ${c}°C"))
                 }
 
@@ -162,7 +162,7 @@ class Weather2 : AbstractModule() {
 
                 // Wind
                 cwd.windData?.speed?.let { s ->
-                    val (mph, kmh) = mphToKmh(s)
+                    val [mph, kmh] = mphToKmh(s)
                     messages.add(NoticeMessage("Wind: $mph mph, $kmh km/h"))
                 }
 

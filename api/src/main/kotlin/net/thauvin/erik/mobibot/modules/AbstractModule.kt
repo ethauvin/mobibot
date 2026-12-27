@@ -30,9 +30,10 @@
  */
 package net.thauvin.erik.mobibot.modules
 
-import net.thauvin.erik.mobibot.Utils.bot
-import net.thauvin.erik.mobibot.Utils.helpCmdSyntax
-import net.thauvin.erik.mobibot.Utils.sendMessage
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings
+import net.thauvin.erik.mobibot.ApiUtils.bot
+import net.thauvin.erik.mobibot.ApiUtils.helpCmdSyntax
+import net.thauvin.erik.mobibot.ApiUtils.sendMessage
 import org.pircbotx.hooks.events.PrivateMessageEvent
 import org.pircbotx.hooks.types.GenericMessageEvent
 
@@ -47,12 +48,37 @@ abstract class AbstractModule {
      */
     abstract val name: String
 
+    private var _context: ModuleContext? = null
+
+    /**
+     * The context provided when the module was initialized.
+     */
+    val context: ModuleContext
+        get() = _context ?: throw IllegalStateException("Module $name has not been initialized with a context.")
+
     /**
      * Initializes the module.
      *
-     * Subclasses must implement this to set up commands, help, and required properties.
+     * Subclasses can override this to set up commands, help, and required properties.
      */
-    abstract fun initialize()
+    @SuppressFBWarnings("ACEM_ABSTRACT_CLASS_EMPTY_METHODS", justification = "Default no-op implementation")
+    open fun initialize() {
+    }
+
+    /**
+     * Initializes the module with the shared [ModuleContext].
+     */
+    fun initialize(context: ModuleContext) {
+        attachContext(context)
+        initialize()
+    }
+
+    /**
+     * Attaches the shared [ModuleContext] without running [initialize].
+     */
+    fun attachContext(context: ModuleContext) {
+        _context = context
+    }
 
     /**
      * The module's commands, if any.

@@ -67,7 +67,7 @@ class WolframAlphaTests {
 
     @Nested
     @DisplayName("Command Response Tests")
-    inner class CommandResponseTests {
+    class CommandResponseTests {
         @Test
         fun appIdNotSpecified() {
             val wolframAlpha = WolframAlpha()
@@ -83,7 +83,7 @@ class WolframAlphaTests {
 
     @Nested
     @DisplayName("App ID Tests")
-    inner class AppIdTests {
+    class AppIdTests {
         @ParameterizedTest
         @NullAndEmptySource
         fun emptyOrNullAppId(appId: String?) {

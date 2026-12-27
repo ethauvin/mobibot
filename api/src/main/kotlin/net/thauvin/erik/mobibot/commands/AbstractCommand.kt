@@ -31,10 +31,11 @@
 
 package net.thauvin.erik.mobibot.commands
 
-import net.thauvin.erik.mobibot.Utils.bot
-import net.thauvin.erik.mobibot.Utils.helpCmdSyntax
-import net.thauvin.erik.mobibot.Utils.isChannelOp
-import net.thauvin.erik.mobibot.Utils.sendMessage
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings
+import net.thauvin.erik.mobibot.ApiUtils.bot
+import net.thauvin.erik.mobibot.ApiUtils.helpCmdSyntax
+import net.thauvin.erik.mobibot.ApiUtils.isChannelOp
+import net.thauvin.erik.mobibot.ApiUtils.sendMessage
 import org.pircbotx.hooks.events.PrivateMessageEvent
 import org.pircbotx.hooks.types.GenericMessageEvent
 
@@ -56,12 +57,37 @@ abstract class AbstractCommand {
 
     private val properties: MutableMap<String, String> = mutableMapOf()
 
+    private var _context: CommandContext? = null
+
     /**
-     * Initializes the commands.
-     *
-     * Subclasses must implement this to set up commands.
+     * The context provided when the command was initialized.
      */
-    abstract fun initialize()
+    val context: CommandContext
+        get() = _context ?: throw IllegalStateException("Command $name has not been initialized with a context.")
+
+    /**
+     * Initializes the command.
+     *
+     * Subclasses can override this to set up commands.
+     */
+    @SuppressFBWarnings("ACEM_ABSTRACT_CLASS_EMPTY_METHODS", justification = "Default no-op implementation")
+    open fun initialize() {
+    }
+
+    /**
+     * Initializes the command with the shared [CommandContext].
+     */
+    fun initialize(context: CommandContext) {
+        attachContext(context)
+        initialize()
+    }
+
+    /**
+     * Attaches the shared [CommandContext] without running [initialize].
+     */
+    fun attachContext(context: CommandContext) {
+        _context = context
+    }
 
     open fun addHelp(vararg help: String) {
         _help.addAll(help)

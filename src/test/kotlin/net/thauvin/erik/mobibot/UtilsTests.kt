@@ -81,7 +81,7 @@ class UtilsTests {
 
     @Nested
     @DisplayName("Date Tests")
-    inner class DateTests {
+    class DateTests {
         private val cal = Calendar.getInstance()
         private val localDateTime = LocalDateTime.of(1952, 2, 17, 12, 30, 0)
 
@@ -172,7 +172,7 @@ class UtilsTests {
 
     @Nested
     @DisplayName("List Tests")
-    inner class ListTests {
+    class ListTests {
         @Test
         fun `Get last item of list`() {
             val two = listOf("1", "2")
@@ -425,7 +425,7 @@ class UtilsTests {
 
     @Nested
     @DisplayName("URI Reader Tests")
-    inner class URIReaderTests {
+    class URIReaderTests {
         private lateinit var mockWebServer: MockWebServer
 
         @BeforeEach
@@ -445,9 +445,9 @@ class UtilsTests {
                     .body(json)
                     .build()
             )
-            val reader = mockWebServer.url("/").toUri().reader()
-            assertThat(reader.body).isEqualTo(json)
-            assertThat(reader.responseCode).isEqualTo(200)
+            (val responseCode, val body) = mockWebServer.url("/").toUri().reader()
+            assertThat(body).isEqualTo(json)
+            assertThat(responseCode).isEqualTo(200)
         }
 
         @Test
@@ -462,9 +462,9 @@ class UtilsTests {
                     .build()
             )
 
-            val reader = mockWebServer.url("/").toUri().reader()
-            assertThat(reader.body).isEqualTo(notFound)
-            assertThat(reader.responseCode).isEqualTo(404)
+            (val responseCode, val body) = mockWebServer.url("/").toUri().reader()
+            assertThat(body).isEqualTo(notFound)
+            assertThat(responseCode).isEqualTo(404)
         }
 
         @Test
@@ -472,9 +472,9 @@ class UtilsTests {
         fun `URI reader with empty body`() {
             mockWebServer.enqueue(MockResponse().newBuilder().code(200).build())
 
-            val reader = mockWebServer.url("/").toUri().reader()
-            assertThat(reader.body.isEmpty()).isEqualTo(true)
-            assertThat(reader.responseCode).isEqualTo(200)
+            (val responseCode, val body) = mockWebServer.url("/").toUri().reader()
+            assertThat(body.isEmpty()).isEqualTo(true)
+            assertThat(responseCode).isEqualTo(200)
         }
     }
 }

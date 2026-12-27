@@ -1,0 +1,17 @@
+net.thauvin.erik.mobibot.modules.Calc
+net.thauvin.erik.mobibot.modules.ChatGpt2
+net.thauvin.erik.mobibot.modules.CryptoPrices
+net.thauvin.erik.mobibot.modules.CurrencyConverter2
+net.thauvin.erik.mobibot.modules.Dice
+net.thauvin.erik.mobibot.modules.Gemini2
+net.thauvin.erik.mobibot.modules.GoogleSearch
+net.thauvin.erik.mobibot.modules.Joke2
+net.thauvin.erik.mobibot.modules.Lookup
+net.thauvin.erik.mobibot.modules.Mastodon
+net.thauvin.erik.mobibot.modules.Ping
+net.thauvin.erik.mobibot.modules.RockPaperScissors
+net.thauvin.erik.mobibot.modules.StockQuote2
+net.thauvin.erik.mobibot.modules.War
+net.thauvin.erik.mobibot.modules.Weather2
+net.thauvin.erik.mobibot.modules.WolframAlpha
+net.thauvin.erik.mobibot.modules.WorldTime

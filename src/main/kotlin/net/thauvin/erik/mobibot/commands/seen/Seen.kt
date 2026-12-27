@@ -52,7 +52,7 @@ import java.util.*
 /**
  * Displays when a user was last seen, or all seen nicks.
  */
-class Seen(private val serialObject: String) : AbstractCommand() {
+class Seen(private val serialObject: String) : AbstractCommand(), SeenApi {
     private val logger: Logger = LoggerFactory.getLogger(Seen::class.java)
     private val seenNicks = TreeMap<String, SeenNick>(NickComparator())
 
@@ -66,8 +66,9 @@ class Seen(private val serialObject: String) : AbstractCommand() {
 
     override fun initialize() {
         addHelp("To view when a nickname was last seen:", helpFormat("%c $name <nick>"))
-        load()
     }
+
+    override fun isEnabled(): Boolean = true
 
     companion object {
         private const val ALL_KEYWORD = "all"
@@ -101,7 +102,7 @@ class Seen(private val serialObject: String) : AbstractCommand() {
         }
     }
 
-    fun add(nick: String) {
+    override fun add(nick: String) {
         if (isEnabled()) {
             seenNicks[nick] = SeenNick(nick, System.currentTimeMillis())
             save()
@@ -121,7 +122,7 @@ class Seen(private val serialObject: String) : AbstractCommand() {
         seenNicks.clear()
     }
 
-    fun count(): Int = seenNicks.size
+    override fun count(): Int = seenNicks.size
 
     override fun helpResponse(channel: String, topic: String, event: GenericMessageEvent): Boolean {
         return if (event.isChannelOp(channel)) {
@@ -159,5 +160,9 @@ class Seen(private val serialObject: String) : AbstractCommand() {
 
     fun save() {
         saveSerialData(serialObject, seenNicks, logger, "seen nicknames")
+    }
+
+    init {
+        load()
     }
 }

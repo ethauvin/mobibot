@@ -31,8 +31,8 @@
 
 package net.thauvin.erik.mobibot.commands
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings
 import net.thauvin.erik.mobibot.Addons
+import net.thauvin.erik.mobibot.AddonsApi
 import net.thauvin.erik.mobibot.Utils.helpFormat
 import net.thauvin.erik.mobibot.Utils.isChannelOp
 import net.thauvin.erik.mobibot.Utils.sendList
@@ -41,8 +41,16 @@ import org.pircbotx.hooks.types.GenericMessageEvent
 /**
  * List the enabled/disabled modules.
  */
-@SuppressFBWarnings("EI_EXPOSE_REP2", justification = "Private field with no accessor")
-class Modules(private val addons: Addons) : AbstractCommand() {
+class Modules() : AbstractCommand() {
+    private var explicitAddons: AddonsApi? = null
+
+    constructor(addons: Addons) : this() {
+        explicitAddons = addons
+    }
+
+    private val addons: AddonsApi
+        get() = explicitAddons ?: context.addons
+
     override val name = "modules"
     override val isOpOnly = true
     override val isPublic = false

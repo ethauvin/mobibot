@@ -49,7 +49,7 @@ import kotlin.test.Test
 class ChatGpt2Tests {
     @Nested
     @DisplayName("Command Response Tests")
-    inner class CommandResponseTests {
+    class CommandResponseTests {
         @Test
         fun moduleMisconfigured() {
             val chatGpt2 = ChatGpt2()
@@ -67,7 +67,7 @@ class ChatGpt2Tests {
 
     @Nested
     @DisplayName("Chat Tests")
-    inner class ChatTests {
+    class ChatTests {
         @Test
         fun apiKey() {
             assertFailure {

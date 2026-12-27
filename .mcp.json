@@ -1,0 +1,16 @@
+{
+    "mcpServers": {
+        "mobibot": {
+            "command": "java",
+            "args": [
+                "-jar",
+                "lib/bld/bld-wrapper.jar",
+                "./bld",
+                "--build",
+                "net.thauvin.erik.MobibotBuild",
+                "--use-stderr",
+                "mcp"
+            ]
+        }
+    }
+}

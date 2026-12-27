@@ -110,7 +110,7 @@ class EntryLinkTests {
         @Test
         fun `Validate tags parsing in constructor`() {
             val tags: List<SyndCategory> = entryLink.tags
-            for ((i, tag) in tags.withIndex()) {
+            for ([i, tag] in tags.withIndex()) {
                 assertThat(tag.name, "tag.name($i)").isEqualTo("tag${i + 1}")
             }
             assertThat(entryLink::tags).size().isEqualTo(5)
@@ -155,7 +155,7 @@ class EntryLinkTests {
 
     @Nested
     @DisplayName("Tags Matches Tests")
-    inner class TagsMatchesTests {
+    class TagsMatchesTests {
         @ParameterizedTest
         @ValueSource(
             strings = [

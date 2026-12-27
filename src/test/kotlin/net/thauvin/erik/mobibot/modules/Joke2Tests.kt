@@ -1,5 +1,5 @@
 /*
- * JokeTests.kt
+ * Joke2Tests.kt
  *
  * Copyright (c) 2004-2026 Erik C. Thauvin (erik@thauvin.net)
  *
