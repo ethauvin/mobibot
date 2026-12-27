@@ -126,7 +126,7 @@ public class MobibotBuild extends Project {
                 .include(dependency("org.jsoup", "jsoup", "1.24.1"))
                 // Thauvin
                 .include(dependency("net.thauvin.erik", "cryptoprice", "1.1.0"))
-                .include(dependency("net.thauvin.erik", "frankfurter4j", "1.0.0-SNAPSHOT"))
+                .include(dependency("net.thauvin.erik", "frankfurter4j", "1.0.0"))
                 .include(dependency("net.thauvin.erik", "pinboard-poster", "1.3.0-SNAPSHOT"))
                 .include(dependency("net.thauvin.erik.urlencoder", "urlencoder-lib-jvm", "1.6.0"));
         scope(provided)
