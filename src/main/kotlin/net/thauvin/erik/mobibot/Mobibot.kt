@@ -93,17 +93,16 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
     private val tell: Tell
 
     /** Logger. */
+    val logger: Logger = LoggerFactory.getLogger(Mobibot::class.java)
 
     companion object {
-        private val logger: Logger = LoggerFactory.getLogger(Mobibot::class.java)
-
         private const val SHUTDOWN_WAIT_SECONDS = 10L
 
         private val socialShutdownLatch = CountDownLatch(1)
         private val socialShutdownStarted = AtomicBoolean(false)
 
         @SuppressFBWarnings("MS_EXPOSE_REP")
-        private fun shutdownSocial() {
+        private fun shutdownSocial(logger: Logger) {
 
             if (socialShutdownStarted.compareAndSet(false, true)) {
                 Thread({
@@ -231,12 +230,13 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
                     }
                 }
 
+                val bot = Mobibot(nickname, channel, logsDir, p)
                 Runtime.getRuntime().addShutdownHook(Thread {
-                    shutdownSocial()
+                    shutdownSocial(bot.logger)
                 })
 
                 // Start the bot
-                Mobibot(nickname, channel, logsDir, p).connect()
+                bot.connect();
             }
         }
     }
@@ -355,7 +355,7 @@ class Mobibot(nickname: String, val channel: String, logsDirPath: String, p: Pro
         try {
             PircBotX(config).startBot()
         } finally {
-            shutdownSocial()
+            shutdownSocial(logger)
         }
     }
 
