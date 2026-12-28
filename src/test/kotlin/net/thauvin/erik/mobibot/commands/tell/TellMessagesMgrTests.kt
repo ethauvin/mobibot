@@ -61,7 +61,7 @@ class TellMessagesMgrTests {
     @Test
     fun clean() {
         testMessages.add(TellMessage("sender", "recipient", "message").apply {
-            queued = LocalDateTime.now(Clock.systemUTC()).minusDays(maxDays)
+            queued = LocalDateTime.now(Clock.systemUTC()).minusDays(maxDays).minusMinutes(1)
         })
         val size = testMessages.size
         assertThat(
