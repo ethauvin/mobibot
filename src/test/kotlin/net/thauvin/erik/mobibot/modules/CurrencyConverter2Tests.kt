@@ -49,7 +49,7 @@ import kotlin.test.Test
 class CurrencyConverter2Tests {
     @Nested
     @DisplayName("Command Response Tests")
-    inner class CommandResponseTests {
+    class CommandResponseTests {
         @Test
         fun `USD to CAD`() {
             val currencyConverter = CurrencyConverter2()
@@ -85,11 +85,24 @@ class CurrencyConverter2Tests {
             assertThat(captor.value)
                 .matches("\\$1.00 \\(United States Dollar\\) = £0\\.\\d+ \\(British Pound\\)".toRegex())
         }
+
+        @Test
+        fun `USD to Invalid Currency`() {
+            val currencyConverter = CurrencyConverter2()
+            val event = Mockito.mock(GenericMessageEvent::class.java)
+            val captor = ArgumentCaptor.forClass(String::class.java)
+
+            currencyConverter.commandResponse("channel", "currency", "100 USD to FOO", event)
+
+            Mockito.verify(event, Mockito.atLeastOnce()).respond(captor.capture())
+            assertThat(captor.value)
+                .isEqualTo("Sounds like monopoly money to me! Try looking up the supported currency codes.")
+        }
     }
 
     @Nested
     @DisplayName("Currency Converter Tests")
-    inner class CurrencyConverterTests {
+    class CurrencyConverterTests {
         private val converter = CurrencyConverter2()
 
         @Test
@@ -123,6 +136,22 @@ class CurrencyConverter2Tests {
                     .contains("Sounds like monopoly money to me! Try looking up the supported currency codes.")
                 isInstanceOf(ErrorMessage::class.java)
             }
+        }
+
+        @Test
+        fun `Convert USD to ETH`() {
+            assertThat(
+                converter.convertCurrency("1 USD to ETH").msg,
+                "convertCurrency(1 USD to ETH)"
+            ).matches("\\$1\\.00 \\(United States Dollar\\) = \\d+\\.\\d+ ETH \\(Ethereum\\)".toRegex())
+        }
+
+        @Test
+        fun `Convert ETH to USD`() {
+            assertThat(
+                converter.convertCurrency("1 ETH to USD").msg,
+                "convertCurrency(1 ETH to USD)"
+            ).matches("1\\.00 ETH \\(Ethereum\\) = \\$[\\d,]+\\.\\d{2} \\(United States Dollar\\)".toRegex())
         }
 
         @Test

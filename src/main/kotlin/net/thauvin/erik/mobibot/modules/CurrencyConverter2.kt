@@ -37,6 +37,7 @@ import net.thauvin.erik.frankfurter.Frankfurter
 import net.thauvin.erik.frankfurter.FrankfurterException
 import net.thauvin.erik.frankfurter.models.Currencies
 import net.thauvin.erik.frankfurter.models.Currency
+import net.thauvin.erik.frankfurter.models.CurrencyCode
 import net.thauvin.erik.frankfurter.models.ErrorResponse
 import net.thauvin.erik.frankfurter.models.Rate
 import net.thauvin.erik.mobibot.Utils.bot
@@ -52,7 +53,12 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import java.io.IOException
 import java.math.BigDecimal
+import java.math.RoundingMode
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.time.Duration
+import java.util.*
+import java.util.Currency as JavaCurrency
 
 /**
  * Converts between currencies using the Frankfurter API.
@@ -167,7 +173,7 @@ class CurrencyConverter2 : AbstractModule() {
     private fun parseQuery(query: String): Result<ConversionQuery> {
         val parts = query.trim().split("\\s+".toRegex())
         if (parts.size != 4) return Result.failure(IllegalArgumentException("Invalid query format."))
-        val (amountString, fromCode, _, toCode) = parts
+        val [amountString, fromCode, _, toCode] = parts
         val amount = try {
             amountString.replace(",", "").toBigDecimal()
         } catch (_: NumberFormatException) {
@@ -181,6 +187,12 @@ class CurrencyConverter2 : AbstractModule() {
             )
         )
     }
+
+    /**
+     * Returns whether the currency code can be formatted by [CurrencyFormatter].
+     */
+    private fun isIsoFormattable(code: String): Boolean =
+        CurrencyCode.fromCode(code).isPresent && runCatching { JavaCurrency.getInstance(code) }.isSuccess
 
     /**
      * Validates that both currencies exist.
@@ -227,6 +239,21 @@ class CurrencyConverter2 : AbstractModule() {
     }
 
     /**
+     * Formats an amount for the given currency, using [CurrencyFormatter] for ISO 4217
+     * currencies and a plain decimal format for crypto and other non-ISO currencies.
+     */
+    private fun formatAmount(amount: BigDecimal, currency: Currency): String {
+        val code = currency.isoCode
+        return if (isIsoFormattable(code)) {
+            CurrencyFormatter.format(amount, code)
+        } else {
+            val format = DecimalFormat("#,##0.00#############", DecimalFormatSymbols(Locale.US))
+            format.roundingMode = RoundingMode.HALF_UP
+            "${format.format(amount)} $code"
+        }
+    }
+
+    /**
      * Formats the final conversion message.
      */
     private fun formatConversion(
@@ -236,8 +263,8 @@ class CurrencyConverter2 : AbstractModule() {
     ): PublicMessage {
         val fromCurrency = currencies.require(query.from)
         val toCurrency = currencies.require(query.to)
-        val fromAmount = CurrencyFormatter.format(query.amount, query.from)
-        val toAmount = CurrencyFormatter.format(query.amount.multiply(rate), query.to)
+        val fromAmount = formatAmount(query.amount, fromCurrency)
+        val toAmount = formatAmount(query.amount.multiply(rate), toCurrency)
         return PublicMessage(
             "$fromAmount (${fromCurrency.name}) = $toAmount (${toCurrency.name})"
         )
@@ -272,7 +299,14 @@ class CurrencyConverter2 : AbstractModule() {
         }
 
         return fetchRate(parsed).fold(
-            onSuccess = { rate -> formatConversion(parsed, rate, currencies) },
+            onSuccess = { rate ->
+                try {
+                    formatConversion(parsed, rate, currencies)
+                } catch (e: IllegalArgumentException) {
+                    logger.atWarn().log("Unable to format conversion: ${e.message}", e)
+                    ErrorMessage("Sorry, an error occurred while converting the currencies.")
+                }
+            },
             onFailure = { e ->
                 when (e) {
                     is InterruptedException -> {
@@ -311,9 +345,7 @@ class CurrencyConverter2 : AbstractModule() {
     override fun commandResponse(channel: String, cmd: String, args: String, event: GenericMessageEvent) {
         when {
             args.matches(MATCH_CMD_ARGS) -> {
-                val msg = convertCurrency(args)
-                if (msg.isError) helpResponse(event)
-                else event.respond(msg.msg)
+                event.respond(convertCurrency(args).msg)
             }
 
             args.equals(CODES_KEYWORD, ignoreCase = true) -> {
