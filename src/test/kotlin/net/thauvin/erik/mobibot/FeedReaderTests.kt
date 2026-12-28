@@ -46,7 +46,7 @@ import kotlin.test.Test
 class FeedReaderTests {
     @Nested
     @DisplayName("Failure Tests")
-    class FailureTests {
+    inner class FailureTests {
         @Test
         fun invalidFeed() {
             assertFailure { readFeed("https://example.com/") }.isInstanceOf(FeedException::class.java)
@@ -75,7 +75,7 @@ class FeedReaderTests {
 
     @Nested
     @DisplayName("Read Feed Tests")
-    class ReadFeedTests {
+    inner class ReadFeedTests {
         @Test
         fun readEmptyFeed() {
             val messages = readFeed("https://lorem-rss.herokuapp.com/feed?length=0")

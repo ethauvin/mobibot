@@ -46,7 +46,7 @@ import kotlin.test.Test
 class RockPaperScissorsTests {
     @Nested
     @DisplayName("Command Response Tests")
-    class CommandResponseTests {
+    inner class CommandResponseTests {
         @RepeatedTest(3, name = "{displayName} {currentRepetition}/{totalRepetitions}")
         fun `Play Rock Paper Scissors`() {
             val rockPaperScissors = RockPaperScissors()
@@ -65,7 +65,7 @@ class RockPaperScissorsTests {
 
     @Nested
     @DisplayName("Win, Lose or Draw Tests")
-    class WinLoseOrDrawTests {
+    inner class WinLoseOrDrawTests {
         @Test
         fun `Paper versus Paper draws`() {
             assertThat(winLoseOrDraw("paper", "paper")).isEqualTo("draw")

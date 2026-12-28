@@ -48,7 +48,7 @@ import kotlin.test.Test
 class DiceTests {
     @Nested
     @DisplayName("Command Response Tests")
-    class CommandResponseTests {
+    inner class CommandResponseTests {
         @Test
         fun `Roll die`() {
             val dice = Dice()
@@ -89,7 +89,7 @@ class DiceTests {
 
     @Nested
     @DisplayName("Roll Tests")
-    class RollTests {
+    inner class RollTests {
         @Test
         fun `Roll die`() {
             assertThat(Dice.roll(1, 6)).matches("\u0002[1-6]\u0002".toRegex())

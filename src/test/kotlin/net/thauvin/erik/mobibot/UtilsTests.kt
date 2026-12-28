@@ -81,7 +81,7 @@ class UtilsTests {
 
     @Nested
     @DisplayName("Date Tests")
-    class DateTests {
+    inner class DateTests {
         private val cal = Calendar.getInstance()
         private val localDateTime = LocalDateTime.of(1952, 2, 17, 12, 30, 0)
 
@@ -172,7 +172,7 @@ class UtilsTests {
 
     @Nested
     @DisplayName("List Tests")
-    class ListTests {
+    inner class ListTests {
         @Test
         fun `Get last item of list`() {
             val two = listOf("1", "2")
@@ -425,7 +425,7 @@ class UtilsTests {
 
     @Nested
     @DisplayName("URI Reader Tests")
-    class URIReaderTests {
+    inner class URIReaderTests {
         private lateinit var mockWebServer: MockWebServer
 
         @BeforeEach

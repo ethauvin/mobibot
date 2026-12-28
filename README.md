@@ -31,7 +31,7 @@ For the full feature list, see the [mobibot website](https://mobitopia.org/mobib
 
 ### Build and Run
 
-```sh
+```console
 # clone with git or download the ZIP
 git clone https://github.com/ethauvin/mobibot.git
 
@@ -54,18 +54,18 @@ java -jar mobibot.jar -h
 
 The bot reads `./mobibot.properties` by default. Use `-p` / `--properties` to point at a different file:
 
-```sh
+```console
 java -jar mobibot.jar -p /path/to/mobibot.properties
 ```
 
 Other command-line options:
 
-| Option | Description |
-| --- | --- |
-| `-p`, `--properties <file>` | Use an alternate properties file |
-| `-d`, `--debug` | Print debug and logging data to the console |
-| `-v`, `--version` | Print version information |
-| `-h`, `--help` | Print usage information |
+| Option                      | Description                                 |
+|-----------------------------|---------------------------------------------|
+| `-p`, `--properties <file>` | Use an alternate properties file            |
+| `-d`, `--debug`             | Print debug and logging data to the console |
+| `-v`, `--version`           | Print version information                   |
+| `-h`, `--help`              | Print usage information                     |
 
 ## Configuration
 
@@ -73,44 +73,44 @@ The canonical configuration template is [properties/mobibot.properties](properti
 
 ### Core Properties
 
-| Property | Default / Example | Description |
-| --- | --- | --- |
-| `channel` | `#mobitopia` | IRC channel to join (required) |
-| `server` | `irc.libera.chat` | IRC server hostname |
-| `port` | `6667` | IRC server port |
-| `nick` | `mobibot` | Bot nickname |
-| `login` | value of `nick` | IRC login name |
-| `realname` | value of `nick` | IRC real name |
-| `ident` | — | NickServ password, if required |
-| `ident-nick` | — | NickServ nickname, if different |
-| `ident-msg` | — | Custom NickServ identify message |
-| `logs` | `./logs` | Directory for logs and serialized state |
-| `feed` | `http://www.mobitopia.org/rss.xml` | RSS feed URL for the channel |
-| `backlogs` | `http://www.mobitopia.org/mobibot/logs` | Backlog URL |
-| `ignore` | `chanserv,nickserv` | Comma/space-separated nicknames to ignore |
-| `tags` | `mobile mobitopia` | Default tags for posted links |
-| `tags-keywords` | `android ios apple google` | Keywords that add tags to link titles |
-| `tell-max-days` | `5` | Days to keep queued `tell` messages |
-| `tell-max-size` | `50` | Maximum queued `tell` messages |
-| `disabled-commands` | — | Comma/space-separated command names to disable |
-| `disabled-modules` | `mastodon` | Comma/space-separated module names to disable |
-| `commands-dir` | `./commands` | Directory containing external command JARs |
-| `modules-dir` | `./modules` | Directory containing external module JARs |
-| `pinboard-api-token` | — | Pinboard API token (`user:TOKEN`) |
+| Property             | Default / Example                       | Description                                    |
+|----------------------|-----------------------------------------|------------------------------------------------|
+| `channel`            | `#mobitopia`                            | IRC channel to join (required)                 |
+| `server`             | `irc.libera.chat`                       | IRC server hostname                            |
+| `port`               | `6667`                                  | IRC server port                                |
+| `nick`               | `mobibot`                               | Bot nickname                                   |
+| `login`              | value of `nick`                         | IRC login name                                 |
+| `realname`           | value of `nick`                         | IRC real name                                  |
+| `ident`              | —                                       | NickServ password, if required                 |
+| `ident-nick`         | —                                       | NickServ nickname, if different                |
+| `ident-msg`          | —                                       | Custom NickServ identify message               |
+| `logs`               | `./logs`                                | Directory for logs and serialized state        |
+| `feed`               | `http://www.mobitopia.org/rss.xml`      | RSS feed URL for the channel                   |
+| `backlogs`           | `http://www.mobitopia.org/mobibot/logs` | Backlog URL                                    |
+| `ignore`             | `chanserv,nickserv`                     | Comma/space-separated nicknames to ignore      |
+| `tags`               | `mobile mobitopia`                      | Default tags for posted links                  |
+| `tags-keywords`      | `android ios apple google`              | Keywords that add tags to link titles          |
+| `tell-max-days`      | `5`                                     | Days to keep queued `tell` messages            |
+| `tell-max-size`      | `50`                                    | Maximum queued `tell` messages                 |
+| `disabled-commands`  | —                                       | Comma/space-separated command names to disable |
+| `disabled-modules`   | `mastodon`                              | Comma/space-separated module names to disable  |
+| `commands-dir`       | `./commands`                            | Directory containing external command JARs     |
+| `modules-dir`        | `./modules`                             | Directory containing external module JARs      |
+| `pinboard-api-token` | —                                       | Pinboard API token (`user:TOKEN`)              |
 
 ### Module API Keys
 
 Modules that call external services are disabled automatically when their required properties are blank.
 
-| Module | Properties |
-| --- | --- |
-| Weather | `owm-api-key` |
-| StockQuote | `finnhub-api-key` |
-| WolframAlpha | `wolfram-appid`, `wolfram-units` |
-| GoogleSearch | `google-api-key`, `google-cse-cx`, `google-help-prompt` |
-| ChatGPT | `chatgpt-api-key`, `chatgpt-model-name`, `chatgpt-max-tokens` |
-| Gemini | `gemini-api-key`, `gemini-model-name`, `gemini-max-tokens` |
-| Mastodon | `mastodon-access-token`, `mastodon-instance`, `mastodon-handle`, `mastodon-auto-post` |
+| Module       | Properties                                                                            |
+|--------------|---------------------------------------------------------------------------------------|
+| Weather      | `owm-api-key`                                                                         |
+| StockQuote   | `finnhub-api-key`                                                                     |
+| WolframAlpha | `wolfram-appid`, `wolfram-units`                                                      |
+| GoogleSearch | `google-api-key`, `google-cse-cx`, `google-help-prompt`                               |
+| ChatGPT      | `chatgpt-api-key`, `chatgpt-model-name`, `chatgpt-max-tokens`                         |
+| Gemini       | `gemini-api-key`, `gemini-model-name`, `gemini-max-tokens`                            |
+| Mastodon     | `mastodon-access-token`, `mastodon-instance`, `mastodon-handle`, `mastodon-auto-post` |
 
 `local.properties` is used by the test suite for API keys and is gitignored.
 
@@ -120,44 +120,44 @@ mobibot ships with built-in commands and modules. Type `mobibot: help` in the ch
 
 ### Core Commands
 
-| Command | Example | Description |
-| --- | --- | --- |
-| `help` | `mobibot: help` | Show available commands and help |
-| `view` | `mobibot: view` | Show the latest channel entries |
-| `comment` | `mobibot: comment 1:...` | Add or edit a comment on an entry |
-| `tags` | `mobibot: tags 1:+tag` | Add or remove tags on an entry |
-| `posting` | `mobibot: posting` | Show posting information |
-| `recap` | `/msg mobibot recap` | Show the last public channel messages |
-| `seen` | `/msg mobibot seen nickname` | Show when a nickname was last seen |
-| `tell` | `mobibot: tell nick message` | Queue a message for a nickname |
-| `users` | `/msg mobibot users` | List users on the channel |
-| `info` | `mobibot: info` | Show bot and channel statistics |
-| `modules` | `/msg mobibot modules` | List enabled and disabled modules |
-| `versions` | `/msg mobibot versions` | Show version information |
-| `ignore` | `mobibot: ignore` | Manage ignored nicknames |
-| `me`, `msg`, `nick`, `say`, `die`, `cycle` | — | Operator/utility commands |
+| Command                                    | Example                      | Description                           |
+|--------------------------------------------|------------------------------|---------------------------------------|
+| `help`                                     | `mobibot: help`              | Show available commands and help      |
+| `view`                                     | `mobibot: view`              | Show the latest channel entries       |
+| `comment`                                  | `mobibot: comment 1:...`     | Add or edit a comment on an entry     |
+| `tags`                                     | `mobibot: tags 1:+tag`       | Add or remove tags on an entry        |
+| `posting`                                  | `mobibot: posting`           | Show posting information              |
+| `recap`                                    | `/msg mobibot recap`         | Show the last public channel messages |
+| `seen`                                     | `/msg mobibot seen nickname` | Show when a nickname was last seen    |
+| `tell`                                     | `mobibot: tell nick message` | Queue a message for a nickname        |
+| `users`                                    | `/msg mobibot users`         | List users on the channel             |
+| `info`                                     | `mobibot: info`              | Show bot and channel statistics       |
+| `modules`                                  | `/msg mobibot modules`       | List enabled and disabled modules     |
+| `versions`                                 | `/msg mobibot versions`      | Show version information              |
+| `ignore`                                   | `mobibot: ignore`            | Manage ignored nicknames              |
+| `me`, `msg`, `nick`, `say`, `die`, `cycle` | —                            | Operator/utility commands             |
 
 ### Built-in Modules
 
-| Module | Commands | Example |
-| --- | --- | --- |
-| Calc | `calc` | `mobibot: calc (floor(sqrt(3)) + π) * 3^2` |
-| ChatGPT | `chatgpt` | `mobibot: chatgpt explain quantum computing` |
-| CryptoPrices | `crypto` | `mobibot: crypto btc` |
-| CurrencyConverter | `currency` | `mobibot: currency 17.54 USD to EUR` |
-| Dice | `dice` | `mobibot: dice 2d6` |
-| Gemini | `gemini` | `mobibot: gemini what are the colors of a rainbow?` |
-| GoogleSearch | `search` | `mobibot: search pixel 11 tips` |
-| Joke | `joke` | `mobibot: joke` |
-| Lookup | `lookup` | `mobibot: lookup www.apple.com` |
-| Mastodon | `mastodon`, `toot` | `mobibot: toot hello mastodon` |
-| Ping | `ping` | `mobibot: ping` |
-| RockPaperScissors | `rock`, `paper`, `scissors` | `mobibot: rock` |
-| StockQuote | `stock` | `mobibot: stock GOOG` |
-| War | `war` | `mobibot: war` |
-| Weather | `weather` | `mobibot: weather san francisco` |
-| WolframAlpha | `wolfram` | `mobibot: wolfram days until christmas` |
-| WorldTime | `time` | `mobibot: time UK` |
+| Module            | Commands                    | Example                                             |
+|-------------------|-----------------------------|-----------------------------------------------------|
+| Calc              | `calc`                      | `mobibot: calc (floor(sqrt(3)) + π) * 3^2`          |
+| ChatGPT           | `chatgpt`                   | `mobibot: chatgpt explain quantum computing`        |
+| CryptoPrices      | `crypto`                    | `mobibot: crypto btc`                               |
+| CurrencyConverter | `currency`                  | `mobibot: currency 17.54 USD to EUR`                |
+| Dice              | `dice`                      | `mobibot: dice 2d6`                                 |
+| Gemini            | `gemini`                    | `mobibot: gemini what are the colors of a rainbow?` |
+| GoogleSearch      | `search`                    | `mobibot: search pixel 11 tips`                     |
+| Joke              | `joke`                      | `mobibot: joke`                                     |
+| Lookup            | `lookup`                    | `mobibot: lookup www.apple.com`                     |
+| Mastodon          | `mastodon`, `toot`          | `mobibot: toot hello mastodon`                      |
+| Ping              | `ping`                      | `mobibot: ping`                                     |
+| RockPaperScissors | `rock`, `paper`, `scissors` | `mobibot: rock`                                     |
+| StockQuote        | `stock`                     | `mobibot: stock GOOG`                               |
+| War               | `war`                       | `mobibot: war`                                      |
+| Weather           | `weather`                   | `mobibot: weather san francisco`                    |
+| WolframAlpha      | `wolfram`                   | `mobibot: wolfram days until christmas`             |
+| WorldTime         | `time`                      | `mobibot: time UK`                                  |
 
 ## Dynamic Modules and Commands
 
@@ -239,7 +239,7 @@ Modules and commands can be disabled with `disabled-modules` and `disabled-comma
 
 ### Build and Test
 
-```sh
+```console
 # compile main and test sources (also compiles the plugin API to build/api)
 ./bld clean compile
 
@@ -254,20 +254,20 @@ The test suite expects a `local.properties` file with API keys for the network-b
 
 ### Project Layout
 
-| Path | Contents |
-| --- | --- |
-| `src/main/kotlin` | Bot implementation, commands, modules, and loaders |
+| Path                  | Contents                                                                      |
+|-----------------------|-------------------------------------------------------------------------------|
+| `src/main/kotlin`     | Bot implementation, commands, modules, and loaders                            |
 | `api/src/main/kotlin` | Stable plugin API (`AbstractModule`, `AbstractCommand`, contexts, interfaces) |
-| `src/test/kotlin` | JUnit tests |
-| `src/bld/java` | bld build configuration |
-| `properties` | Example `mobibot.properties` and Log4j configuration |
-| `website` | Project website |
+| `src/test/kotlin`     | JUnit tests                                                                   |
+| `src/bld/java`        | bld build configuration                                                       |
+| `properties`          | Example `mobibot.properties` and Log4j configuration                          |
+| `website`             | Project website                                                               |
 
 ## Deployment
 
 A simple background launch:
 
-```sh
+```console
 cd deploy
 /usr/bin/nohup java -jar mobibot.jar &
 ```

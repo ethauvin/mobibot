@@ -49,7 +49,7 @@ import kotlin.test.Test
 class CurrencyConverter2Tests {
     @Nested
     @DisplayName("Command Response Tests")
-    class CommandResponseTests {
+    inner class CommandResponseTests {
         @Test
         fun `USD to CAD`() {
             val currencyConverter = CurrencyConverter2()
@@ -102,7 +102,7 @@ class CurrencyConverter2Tests {
 
     @Nested
     @DisplayName("Currency Converter Tests")
-    class CurrencyConverterTests {
+    inner class CurrencyConverterTests {
         private val converter = CurrencyConverter2()
 
         @Test

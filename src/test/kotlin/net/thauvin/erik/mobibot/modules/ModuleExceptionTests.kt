@@ -61,7 +61,7 @@ class ModuleExceptionTests {
 
     @Nested
     @DisplayName("Message Tests")
-    class MessageTests {
+    inner class MessageTests {
         @ParameterizedTest
         @MethodSource("net.thauvin.erik.mobibot.modules.ModuleExceptionTests#moduleExceptions")
         fun getDebugMessage(e: ModuleException) {
@@ -77,7 +77,7 @@ class ModuleExceptionTests {
 
     @Nested
     @DisplayName("Sanitized Message Tests")
-    class SanitizedMessageTests {
+    inner class SanitizedMessageTests {
         @Test
         fun sanitizeMessageWithIOExceptionAndApiKey() {
             val apiKey = "1234567890"

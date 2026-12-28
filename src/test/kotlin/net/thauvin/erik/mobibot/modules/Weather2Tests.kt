@@ -54,7 +54,7 @@ import kotlin.test.Test
 class Weather2Tests {
     @Nested
     @DisplayName("Command Response Tests")
-    class CommandResponseTests {
+    inner class CommandResponseTests {
         @Test
         fun `API Key is missing`() {
             val weather2 = Weather2()
@@ -70,7 +70,7 @@ class Weather2Tests {
 
     @Nested
     @DisplayName("API Key Tests")
-    class ApiKeyTests {
+    inner class ApiKeyTests {
         @Test
         @Throws(ModuleException::class)
         fun `API Key should not be empty`() {
@@ -86,7 +86,7 @@ class Weather2Tests {
 
     @Nested
     @DisplayName("Conversion Tests")
-    class ConversionTests {
+    inner class ConversionTests {
         @Test
         fun `Fahrenheit to Centigrade`() {
             val t = ftoC(32.0)
@@ -102,7 +102,7 @@ class Weather2Tests {
 
     @Nested
     @DisplayName("Country Tests")
-    class CountryTests {
+    inner class CountryTests {
         @Test
         fun `Foo is not a valid country`() {
             assertThat(getCountry("foo")).isEqualTo(OWM.Country.UNITED_STATES)
@@ -123,7 +123,7 @@ class Weather2Tests {
 
     @Nested
     @DisplayName("Weather Tests")
-    class WeatherTests {
+    inner class WeatherTests {
         @Test
         @Throws(ModuleException::class)
         fun `Empty query`() {

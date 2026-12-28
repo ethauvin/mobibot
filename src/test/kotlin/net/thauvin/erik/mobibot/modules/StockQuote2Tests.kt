@@ -79,7 +79,7 @@ class StockQuote2Tests {
 
     @Nested
     @DisplayName("Command Response Tests")
-    class CommandResponseTests {
+    inner class CommandResponseTests {
         @Test
         fun `API Key is missing`() {
             val stockQuote = StockQuote2()

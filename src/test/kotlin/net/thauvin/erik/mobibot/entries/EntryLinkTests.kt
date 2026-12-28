@@ -155,7 +155,7 @@ class EntryLinkTests {
 
     @Nested
     @DisplayName("Tags Matches Tests")
-    class TagsMatchesTests {
+    inner class TagsMatchesTests {
         @ParameterizedTest
         @ValueSource(
             strings = [
