@@ -34,6 +34,7 @@ package net.thauvin.erik.mobibot.commands.tell
 import assertk.all
 import assertk.assertThat
 import assertk.assertions.*
+import java.time.Clock
 import java.time.LocalDateTime
 import kotlin.io.path.createTempFile
 import kotlin.io.path.fileSize
@@ -60,7 +61,7 @@ class TellMessagesMgrTests {
     @Test
     fun clean() {
         testMessages.add(TellMessage("sender", "recipient", "message").apply {
-            queued = LocalDateTime.now().minusDays(maxDays)
+            queued = LocalDateTime.now(Clock.systemUTC()).minusDays(maxDays)
         })
         val size = testMessages.size
         assertThat(

@@ -36,6 +36,7 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
 import assertk.assertions.prop
+import java.time.Clock
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.temporal.Temporal
@@ -43,7 +44,7 @@ import kotlin.test.Test
 
 class TellMessageTests {
     private fun isValidDate(date: Temporal): Boolean {
-        return Duration.between(date, LocalDateTime.now()).toMinutes() < 1
+        return Duration.between(date, LocalDateTime.now(Clock.systemUTC())).toMinutes() < 1
     }
 
     @Test
